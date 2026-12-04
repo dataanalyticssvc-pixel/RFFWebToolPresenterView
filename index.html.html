@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Presenter view | Right for the Future in SDoL</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:#23262B;font-family:Verdana,Geneva,sans-serif}
+header{background:#CA3632;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 24px}
+header b{font-size:1.3rem}header span{font-size:.85rem;font-weight:600}
+button,input{font:700 .9rem Verdana,Geneva,sans-serif;border-radius:10px;border:2px solid #DADDE2;background:#fff;color:#23262B;padding:9px 18px}
+button{cursor:pointer}button.dk{background:#23262B;border-color:#23262B;color:#fff}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #2F6DB5;outline-offset:2px}
+#gate{max-width:380px;margin:12vh auto;padding:0 20px;display:grid;gap:12px}#gate input{font-weight:400}
+.err{color:#B3261E;font-weight:700;font-size:.85rem;min-height:1.2em;margin:0}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:660px}header{flex:none}#app{flex:1;min-height:0;display:flex;flex-direction:column}
+main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1200px;margin:0 auto;padding:10px 20px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#n{font-size:1.15rem;font-weight:700}#status{font-size:.75rem;color:#5B616B}#status.bad{color:#B3261E;font-weight:700}
+#cat{font-size:.75rem;font-weight:700;color:#5B616B;text-transform:uppercase;margin-top:8px}
+h1{font-size:clamp(1.2rem,3.4vh,2rem);line-height:1.2;margin:4px 0 10px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cd{border:2px solid #DADDE2;border-top-width:8px;border-radius:14px;padding:8px 14px 10px;text-align:center}
+.cd.a{border-top-color:#1d4289}.cd.b{border-top-color:#a9c47f}
+.pc{font-size:clamp(1.8rem,5.5vh,3.4rem);font-weight:700;line-height:1.1;min-height:1.1em}.a .pc{color:#1d4289}.b .pc{color:#4c6128}
+.sm{font-size:.75rem;color:#5B616B;min-height:1.2em;margin-bottom:4px}
+.bg{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:#23262B;color:#fff;font-weight:700;margin-right:8px;font-size:.95rem}
+h2{font-size:clamp(1rem,2.6vh,1.5rem);line-height:1.25;margin:0 0 6px}
+.ds{font-size:clamp(.8rem,1.9vh,1.05rem);line-height:1.4;color:#5B616B;margin:0}
+#chart{flex:1;min-height:230px;position:relative;margin:6px 0}#chart svg{position:absolute;inset:0;width:100%;height:100%}
+#hide{min-width:190px}
+</style></head><body>
+<header><b>Right for the Future in SDoL</b><span>Presenter view &middot; School District of Lancaster</span></header>
+
+<form id="gate">
+  <label for="pass"><b>Enter the presenter passcode</b></label>
+  <input id="pass" type="password" autocomplete="off" required>
+  <button class="dk" id="go">Open presenter view</button>
+  <p class="err" id="gate-err" role="alert"></p>
+</form>
+
+<div id="app" hidden>
+<main>
+  <div class="row">
+    <div><div id="n" aria-live="polite"></div><div id="status"></div></div>
+    <button id="new" type="button">Start new session</button>
+  </div>
+  <div id="cat"></div>
+  <h1 id="q"></h1>
+  <div class="cards">
+    <div class="cd a"><div class="pc" id="pa"></div><div class="sm" id="la"></div><h2><span class="bg">A</span><span id="ta"></span></h2><p class="ds" id="da"></p></div>
+    <div class="cd b"><div class="pc" id="pb"></div><div class="sm" id="lb"></div><h2><span class="bg">B</span><span id="tb"></span></h2><p class="ds" id="db"></p></div>
+  </div>
+  <div id="chart"><svg id="v" role="img"></svg></div>
+  <div class="row"><button id="prev" type="button">Back</button><button id="hide" class="dk" type="button"></button><button id="next" type="button">Next</button></div>
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var ENDPOINT="https://script.google.com/macros/s/AKfycbzpCHmFhsAbtvLdFv_extiEg1kvi_bAedwo3bWk4pD-yrD7AQe-mrHUsGs3xSJPTQBsuA/exec";
+var REFRESH_MS=3000;
+var TRADEOFFS = [
+ {id:"utilization",cat:"School Organization & Access",prompt:"When deciding how big our schools should be…",
+  left:"Smaller schools",
+  right:"Larger schools",
+  leftDesc:"Schools are closer to home and have a neighborhood feel, but are more costly to run so they may offer fewer programs.",
+  rightDesc:"Schools may offer a wider range of programs and supports, though buildings require additional travel and have less of a neighborhood feel."},
+ {id:"taxes",cat:"School Organization & Access",prompt:"When thinking about financing district operations, prioritize…",
+  left:"Lower taxes",
+  right:"Higher taxes",
+  leftDesc:"Prioritize keeping taxes as low as possible even if that requires additional cost cutting measures.",
+  rightDesc:"Prioritize as many investments into schools as possible even if it means taxes increase 3-5% every year."},
+ {id:"instruction_type",cat:"School Organization & Access",prompt:"Future instruction should take place…",
+  left:"Specialized schools and programs",
+  right:"Comprehensive schools that offer everything",
+  leftDesc:"Schools that focus on one area like arts or sciences where students and staff build close communities, but costs may be higher.",
+  rightDesc:"Schools that offer a bit of everything, but it may feel bigger and less personal as a result."},
+ {id:"class_sizes",cat:"Learning & School Design",prompt:"When deciding how many students are in each class…",
+  left:"Small classes",
+  right:"Larger classes",
+  leftDesc:"Students get more individualized attention from classroom teachers, but additional supports may be limited.",
+  rightDesc:"Core classes may be larger, but there are more supplemental supports and enrichments for students."},
+ {id:"design_consistency",cat:"Learning & School Design",prompt:"When it comes to how school buildings look and what they offer…",
+  left:"Keep schools similar to each other",
+  right:"Schools adapt programs and supports to meet community needs",
+  leftDesc:"Schools maintain consistent programs, resources, and experiences across the district ensuring that students have access to the same opportunities. However, schools have less flexibility to adapt supports or programs to meet their specific community needs.",
+  rightDesc:"While foundational elements remain consistent across schools, schools have the flexibility to tailor their buildings, supports, and opportunities to best serve their students."},
+ {id:"instruction_model",cat:"Learning & School Design",prompt:"Future instruction should take place…",
+  left:"A mix of in-person and online learning",
+  right:"In-person learning",
+  leftDesc:"There is more flexibility in when and where students learn, but less time together in the same room.",
+  rightDesc:"Students and teachers learn together in the same space, but there is less flexibility."},
+ {id:"classroom_design",cat:"Learning & School Design",prompt:"When considering how classrooms are designed…",
+  left:"Traditional learning environments",
+  right:"Flexible learning environments",
+  leftDesc:"Each class has its own room set up for regular teaching, but the rooms are harder to change for new ways of teaching.",
+  rightDesc:"Spaces can be rearranged for group work and other styles of learning, but they may look different from what families are used to."},
+ {id:"community_belonging",cat:"Belonging & Wellbeing",prompt:"When considering community belonging…",
+  left:"Schools designed for community connection",
+  right:"Secure & controlled schools",
+  leftDesc:"Open, welcoming, and accessible spaces, community use of facilities, but that can cost the district more in labor and maintenance to operate for extended hours.",
+  rightDesc:"Stronger safety features, such as limited entrances and cameras, make buildings safer, but they can feel less welcoming."},
+ {id:"investment",cat:"Belonging & Wellbeing",prompt:"Schools should prioritize investments in…",
+  left:"Classrooms and learning programs",
+  right:"Student well-being and support",
+  leftDesc:"Prioritize investments in curriculum, academic interventions, and specialized programs that meet academic needs.",
+  rightDesc:"Prioritize investments in services and programs that address students’ social, emotional, and physical needs."}
+];
+var C=["#1d4289","#8fa3cc","#cbdcae","#a9c47f"];
+var NAMES=["Strongly Prefer A","Somewhat Prefer A","Somewhat Prefer B","Strongly Prefer B"];
+var pass="", q=0, hidden=true, data=null, dots=[], timer=null, gen=0, anim=0, W=0, H=0;
+function $(i){return document.getElementById(i);}
+var v=$("v");
+function el(n,a,t){var e=document.createElementNS("http://www.w3.org/2000/svg",n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;v.appendChild(e);return e;}
+
+function call(action){
+  var ctl=new AbortController(), to=setTimeout(function(){ctl.abort();},15000);
+  return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"live",action:action,passcode:pass}),signal:ctl.signal})
+    .then(function(r){return r.text();})
+    .then(function(t){
+      var d; try{d=JSON.parse(t);}catch(_){throw new Error("setup");}
+      if(!d.ok) throw new Error(d.error||"setup");
+      return d;
+    }).finally(function(){clearTimeout(to);});
+}
+function explain(e){
+  return e.message==="passcode"?"That passcode is not correct.":
+    e.message==="nopasscode"?"No passcode has been set in Apps Script yet.":
+    e.message==="setup"?"The script did not answer as expected. Check that the new version is deployed.":
+    "Could not connect. Check your internet connection and try again.";
+}
+function poll(){
+  var my=++gen; clearTimeout(timer);
+  call("counts").then(function(d){ if(my!==gen) return; data=d; status(""); sync(); },
+                      function(e){ if(my===gen) status(explain(e)+" Retrying."); })
+    .then(function(){ if(my===gen) timer=setTimeout(poll,REFRESH_MS); });
+}
+function status(msg){
+  var s=$("status"); s.classList.toggle("bad",!!msg);
+  s.textContent=msg||(data&&data.start?"Live. Counting since "+new Date(data.start).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Live. No session started, so earlier responses are included.");
+}
+function counts(){ var c=data&&data.counts&&data.counts[TRADEOFFS[q].id]; return c?c.slice():[0,0,0,0]; }
+
+/* geometry, recalculated to fit whatever screen or projector is in use */
+function geo(c){
+  var total=c[0]+c[1]+c[2]+c[3], most=Math.max(total,40);
+  var base=H-52, room=base-34, per=5;
+  var s=Math.min(44, W/4/(per+1), room/Math.ceil(Math.max.apply(null,c.concat(20))/per));
+  var hs=Math.min(32, room/Math.ceil(most/per));
+  return {base:base,per:per,s:s,hs:hs,x:[W*.125,W*.35,W*.65,W*.875]};
+}
+var labels=[];
+function frame(){
+  W=$("chart").clientWidth; H=$("chart").clientHeight;
+  v.setAttribute("viewBox","0 0 "+W+" "+H); v.textContent="";
+  var g=geo(counts());
+  el("line",{x1:W/2,y1:4,x2:W/2,y2:H-2,stroke:"#DADDE2","stroke-dasharray":"5 5"});
+  el("line",{x1:8,y1:g.base,x2:W-8,y2:g.base,stroke:"#DADDE2","stroke-width":2});
+  var small=W<720;
+  labels=g.x.map(function(x,i){
+    el("circle",{cx:x,cy:g.base+16,r:(i===0||i===3)?9:7,fill:C[i],stroke:"#23262B","stroke-width":1.5});
+    var name=NAMES[i].split(" ");
+    var t=el("text",{x:x,y:g.base+(small?36:44),"text-anchor":"middle","font-size":small?11:15,"font-weight":700,fill:"#23262B"},small?name[0]:NAMES[i]);
+    if(small) el("text",{x:x,y:g.base+50,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#23262B"},name.slice(1).join(" "));
+    return el("text",{x:x,y:0,"text-anchor":"middle","font-size":22,"font-weight":700,fill:"#23262B"});
+  });
+  dots.forEach(function(d){v.appendChild(d.e);});
+}
+/* match the circles to the latest counts: move changed answers, add new ones, drop extras */
+function reconcile(c){
+  var have=[0,0,0,0], spare=[];
+  dots=dots.filter(function(d){ if(have[d.c]<c[d.c]){have[d.c]++; return true;} spare.push(d); return false; });
+  for(var i=0;i<4;i++){
+    while(have[i]<c[i]){
+      var d=spare.shift();
+      if(!d){ var x=W/2+(Math.random()-.5)*W*.4; d={pos:[x,-12],e:el("circle",{cx:x,cy:-12,r:8})}; }
+      d.c=i; dots.push(d); have[i]++;
+    }
+  }
+  spare.forEach(function(d){d.e.remove();});
+}
+function place(){
+  var c=counts(), g=geo(c), k=[0,0,0,0], now=performance.now(), lag=0;
+  dots.forEach(function(d,i){
+    var end,r;
+    if(hidden){ end=[W/2+(i%g.per-(g.per-1)/2)*g.hs, g.base-g.hs/2-3-Math.floor(i/g.per)*g.hs]; r=g.hs*.43; }
+    else{ var m=k[d.c]++; end=[g.x[d.c]+(m%g.per-(g.per-1)/2)*g.s, g.base-g.s/2-3-Math.floor(m/g.per)*g.s]; r=g.s*((d.c===0||d.c===3)?.47:.37); }
+    d.e.setAttribute("r",r); d.e.setAttribute("fill",hidden?"#b4b2a9":C[d.c]);
+    if(!d.end||Math.abs(d.end[0]-end[0])>.5||Math.abs(d.end[1]-end[1])>.5){ d.from=d.pos.slice(); d.end=end; d.t=now+Math.min(lag++*45,1400); }
+  });
+  labels.forEach(function(t,i){
+    t.textContent=hidden?"":c[i];
+    t.setAttribute("y",g.base-Math.ceil(c[i]/g.per)*g.s-12);
+  });
+  cancelAnimationFrame(anim); anim=requestAnimationFrame(step);
+}
+var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function step(){
+  var now=performance.now(), more=false;
+  dots.forEach(function(d){
+    var p=calm?1:Math.min(1,Math.max(0,(now-d.t)/900)), o=1-Math.pow(1-p,3);
+    d.pos=[d.from[0]+(d.end[0]-d.from[0])*o, d.from[1]+(d.end[1]-d.from[1])*o];
+    d.e.setAttribute("cx",d.pos[0]); d.e.setAttribute("cy",d.pos[1]);
+    if(p<1) more=true;
+  });
+  if(more) anim=requestAnimationFrame(step);
+}
+function summary(){
+  var c=counts(), n=c[0]+c[1]+c[2]+c[3], on=!hidden&&n, a=n?Math.round(100*(c[0]+c[1])/n):0;
+  $("n").textContent=n+(n===1?" person has answered":" people have answered");
+  $("pa").textContent=on?a+"%":""; $("pb").textContent=on?(100-a)+"%":"";
+  $("la").textContent=on?"prefer A":""; $("lb").textContent=on?"prefer B":"";
+  v.setAttribute("aria-label",hidden?n+" responses, results hidden":NAMES.map(function(s,i){return s+": "+c[i];}).join(", "));
+}
+function sync(){ summary(); reconcile(counts()); place(); }
+function redraw(){ frame(); dots.forEach(function(d){d.end=null;}); sync(); }
+function render(){
+  var t=TRADEOFFS[q];
+  $("cat").textContent=t.cat+" · Question "+(q+1)+" of "+TRADEOFFS.length;
+  $("q").textContent=t.prompt; $("ta").textContent=t.left; $("tb").textContent=t.right; $("da").textContent=t.leftDesc; $("db").textContent=t.rightDesc;
+  $("hide").textContent=hidden?"Reveal results":"Hide results";
+  $("prev").disabled=q===0; $("next").disabled=q===TRADEOFFS.length-1;
+  summary(); redraw();
+}
+function clearDots(){ dots.forEach(function(d){d.e.remove();}); dots=[]; }
+function move(by){ var n=q+by; if(n<0||n>=TRADEOFFS.length) return; q=n; hidden=true; clearDots(); render(); }
+$("prev").addEventListener("click",function(){move(-1);});
+$("next").addEventListener("click",function(){move(1);});
+$("hide").addEventListener("click",function(){ hidden=!hidden; this.textContent=hidden?"Reveal results":"Hide results"; sync(); });
+$("new").addEventListener("click",function(){
+  if(!window.confirm("Start a new session? Counts will restart at zero. Nothing is deleted from your spreadsheet.")) return;
+  var b=this; b.disabled=true; ++gen; clearTimeout(timer);
+  call("start").then(function(d){ data=d; q=0; hidden=true; clearDots(); render(); status(""); },
+                     function(e){ status(explain(e)+" The new session was not started."); window.alert("The new session was not started. "+explain(e)); })
+    .then(function(){ b.disabled=false; poll(); });
+});
+/* arrow keys and presentation clickers */
+document.addEventListener("keydown",function(e){
+  if($("app").hidden) return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();move(1);}
+  if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();move(-1);}
+});
+var rs; window.addEventListener("resize",function(){ clearTimeout(rs); rs=setTimeout(function(){ if(!$("app").hidden) redraw(); },150); });
+$("gate").addEventListener("submit",function(e){
+  e.preventDefault(); pass=$("pass").value; $("go").disabled=true; $("gate-err").textContent="Checking...";
+  call("counts").then(function(d){
+    data=d; $("gate").hidden=true; $("app").hidden=false; $("pass").value=""; render(); status(""); timer=setTimeout(poll,REFRESH_MS);
+  },function(err){ $("gate-err").textContent=explain(err); }).then(function(){ $("go").disabled=false; });
+});
+})();
+</script>
+</body></html>
