@@ -11,22 +11,51 @@ button{cursor:pointer}button.dk{background:#23262B;border-color:#23262B;color:#f
 :focus-visible{outline:3px solid #2F6DB5;outline-offset:2px}
 #gate{max-width:380px;margin:12vh auto;padding:0 20px;display:grid;gap:12px}#gate input{font-weight:400}
 .err{color:#B3261E;font-weight:700;font-size:.85rem;min-height:1.2em;margin:0}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:660px}header{flex:none}#app{flex:1;min-height:0;display:flex;flex-direction:column}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:680px}header{flex:none}#app{flex:1;min-height:0;display:flex;flex-direction:column}
 main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1200px;margin:0 auto;padding:10px 20px 12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 #n{font-size:1.15rem;font-weight:700}#status{font-size:.75rem;color:#5B616B}#status.bad{color:#B3261E;font-weight:700}
+.demo{display:flex;align-items:center;gap:10px;font-size:.75rem;color:#5B616B}
+.demo button{padding:6px 12px;font-size:.75rem}
+.tag{background:#FFF3C4;border:1px solid #E0C65C;color:#5C4B00;font-weight:700;border-radius:6px;padding:3px 8px;font-size:.7rem}
 #cat{font-size:.75rem;font-weight:700;color:#5B616B;text-transform:uppercase;margin-top:8px}
 h1{font-size:clamp(1.2rem,3.4vh,2rem);line-height:1.2;margin:4px 0 10px}
-.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+h1.tight{margin-bottom:4px}
+.sub{font-size:.8rem;color:#5B616B;margin:0 0 10px}
+#cview{flex:1;min-height:0;display:flex;flex-direction:column}
+.cards{display:grid;gap:16px}
 .cd{border:2px solid #DADDE2;border-top-width:8px;border-radius:14px;padding:8px 14px 10px;text-align:center}
 .cd.a{border-top-color:#1d4289}.cd.b{border-top-color:#a9c47f}
-.pc{font-size:clamp(1.8rem,5.5vh,3.4rem);font-weight:700;line-height:1.1;min-height:1.1em}.a .pc{color:#1d4289}.b .pc{color:#4c6128}
+.cd.t0{border-top-color:#9fb2dc}.cd.t1{border-top-color:#5f7fc0}.cd.t2{border-top-color:#1d4289}
+.pc{font-size:clamp(1.8rem,5.5vh,3.2rem);font-weight:700;line-height:1.1;min-height:1.1em}
+.a .pc{color:#1d4289}.b .pc{color:#4c6128}.t0 .pc{color:#6a80b5}.t1 .pc{color:#3f62ad}.t2 .pc{color:#1d4289}
 .sm{font-size:.75rem;color:#5B616B;min-height:1.2em;margin-bottom:4px}
-.bg{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:#23262B;color:#fff;font-weight:700;margin-right:8px;font-size:.95rem}
-h2{font-size:clamp(1rem,2.6vh,1.5rem);line-height:1.25;margin:0 0 6px}
-.ds{font-size:clamp(.8rem,1.9vh,1.05rem);line-height:1.4;color:#5B616B;margin:0}
-#chart{flex:1;min-height:230px;position:relative;margin:6px 0}#chart svg{position:absolute;inset:0;width:100%;height:100%}
+.bg{display:inline-block;min-width:28px;height:28px;line-height:28px;padding:0 8px;border-radius:14px;background:#23262B;color:#fff;font-weight:700;margin-right:8px;font-size:.9rem;vertical-align:middle;text-align:center}
+h2{font-size:clamp(.95rem,2.4vh,1.5rem);line-height:1.25;margin:0 0 6px}
+.ds{font-size:clamp(.75rem,1.8vh,1.05rem);line-height:1.4;color:#5B616B;margin:0}
+#chart{flex:1;min-height:210px;position:relative;margin:6px 0}#chart svg{position:absolute;inset:0;width:100%;height:100%}
+.pc,.sm{transition:opacity .5s}#cards.wait .pc,#cards.wait .sm{opacity:0;transition:none}
 #hide{min-width:190px}
+/* receipt */
+#sview{flex:1;min-height:0;overflow:auto;padding:6px 0 10px}
+.rc{width:min(520px,100%);margin:0 auto;font-family:"Courier New",Courier,monospace;color:#2B2A27;font-size:clamp(12px,1.9vh,15px)}
+.ed{height:9px;background-repeat:repeat-x;background-size:14px 9px}
+.eb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M0 0 L7 9 L14 0 Z' fill='%23FBFAF5'/%3E%3C/svg%3E")}
+.slot{height:16px;background:#2B2A27;border-radius:8px;position:relative;z-index:2}
+#pw{margin:-6px 10px 0;overflow:hidden;position:relative;z-index:1}
+#rp{will-change:transform}
+.pp{background:#FBFAF5;padding:10px 24px;line-height:1.5;box-shadow:0 0 0 1px #ECE9DF}
+.ce{text-align:center}.ce b{display:block;font-size:1.2em;font-weight:700;letter-spacing:.04em}
+.dsh{border-top:1px dashed #8A877E;margin:10px 0}
+.it{margin:12px 0 0}
+.l1{display:flex;align-items:baseline;gap:6px;font-size:1.08em;font-weight:700}
+.l1 .dt{flex:1;border-bottom:1px dotted #8A877E;transform:translateY(-3px)}
+.rk{display:flex;gap:6px;font-size:.92em;color:#6B6860;margin-top:2px;padding-left:2px}
+.rk .a{width:2.4em;flex:none}.rk .z{flex:1}.rk .p{flex:none}
+.rk.f{color:#2B2A27;font-weight:700}.rk.t{color:#8A877E}
+.tt{display:flex;justify-content:space-between;font-size:1.2em;font-weight:700;margin:3px 0}
+.tl{display:flex;justify-content:space-between;color:#6B6860}
+.bc{display:flex;justify-content:center;gap:2px;height:30px;margin:12px 0 4px}.bc i{display:block;background:#2B2A27;width:2px}
 </style></head><body>
 <header><b>Right for the Future in SDoL</b><span>Presenter view &middot; School District of Lancaster</span></header>
 
@@ -41,16 +70,25 @@ h2{font-size:clamp(1rem,2.6vh,1.5rem);line-height:1.25;margin:0 0 6px}
 <main>
   <div class="row">
     <div><div id="n" aria-live="polite"></div><div id="status"></div></div>
-    <button id="new" type="button">Start new session</button>
+    <div class="row" style="gap:14px">
+      <div class="demo" id="demo" hidden><span class="tag">DEMO DATA</span>
+        <button id="add" type="button">Add 10 responses</button>
+        <label><input id="auto" type="checkbox" style="padding:0;width:auto"> Trickle in</label></div>
+      <button id="new" type="button">Start new session</button>
+    </div>
   </div>
-  <div id="cat"></div>
-  <h1 id="q"></h1>
-  <div class="cards">
-    <div class="cd a"><div class="pc" id="pa"></div><div class="sm" id="la"></div><h2><span class="bg">A</span><span id="ta"></span></h2><p class="ds" id="da"></p></div>
-    <div class="cd b"><div class="pc" id="pb"></div><div class="sm" id="lb"></div><h2><span class="bg">B</span><span id="tb"></span></h2><p class="ds" id="db"></p></div>
+
+  <div id="cview">
+    <div id="cat"></div>
+    <h1 id="q"></h1>
+    <p class="sub" id="sub" hidden></p>
+    <div class="cards" id="cards"></div>
+    <div id="chart"><svg id="v" role="img"></svg></div>
   </div>
-  <div id="chart"><svg id="v" role="img"></svg></div>
-  <div class="row"><button id="prev" type="button">Back</button><button id="hide" class="dk" type="button"></button><button id="next" type="button">Next</button></div>
+
+  <div id="sview" hidden><div class="rc"><div class="slot"></div><div id="pw"><div class="pp" id="rp"></div><div class="ed eb"></div></div></div></div>
+
+  <div class="row" style="margin-top:8px"><button id="prev" type="button">Back</button><button id="hide" class="dk" type="button"></button><button id="next" type="button">Next</button></div>
 </main>
 </div>
 
@@ -58,7 +96,8 @@ h2{font-size:clamp(1rem,2.6vh,1.5rem);line-height:1.25;margin:0 0 6px}
 (function(){
 "use strict";
 var ENDPOINT="https://script.google.com/macros/s/AKfycbzpCHmFhsAbtvLdFv_extiEg1kvi_bAedwo3bWk4pD-yrD7AQe-mrHUsGs3xSJPTQBsuA/exec";
-var REFRESH_MS=3000;
+var REFRESH_MS=3000, BUDGET=100;
+var DEMO=/[?&]demo\b/.test(location.search);   /* add ?demo to the address to rehearse with simulated responses */
 var TRADEOFFS = [
  {id:"utilization",cat:"School Organization & Access",prompt:"When deciding how big our schools should be…",
   left:"Smaller schools",
@@ -69,7 +108,7 @@ var TRADEOFFS = [
   left:"Lower taxes",
   right:"Higher taxes",
   leftDesc:"Prioritize keeping taxes as low as possible even if that requires additional cost cutting measures.",
-  rightDesc:"Prioritize as many investments into schools as possible even if it means taxes increase 5% every year."},
+  rightDesc:"Prioritize as many investments into schools as possible even if it means taxes increase 3-5% every year."},
  {id:"instruction_type",cat:"School Organization & Access",prompt:"Future instruction should take place…",
   left:"Specialized schools and programs",
   right:"Comprehensive schools that offer everything",
@@ -106,22 +145,86 @@ var TRADEOFFS = [
   leftDesc:"Prioritize investments in curriculum, academic interventions, and specialized programs that meet academic needs.",
   rightDesc:"Prioritize investments in services and programs that address students’ social, emotional, and physical needs."}
 ];
-var C=["#1d4289","#8fa3cc","#cbdcae","#a9c47f"];
+var CATS=[
+ {id:"cls",name:"Class size",q:"How small should classes be?",tiers:[
+  [20,"Class sizes at the state guideline","The state standard for each grade level."],
+  [32,"Small class sizes","Close to the standard, often a little under it."],
+  [45,"Very small class sizes","Smaller than the standard at every grade level."]]},
+ {id:"size",name:"School size and neighborhood access",q:"How big should schools be, and how close to home?",tiers:[
+  [10,"Fewer, larger schools","More to choose from, but longer travel times."],
+  [20,"A mix of school sizes","Some neighborhood schools stay and some combine."],
+  [35,"Small schools close to home","Short trips and close-knit schools, with fewer programs."]]},
+ {id:"prog",name:"Program variety",q:"How much should schools specialize?",tiers:[
+  [5,"Comprehensive schools only","Every school offers a bit of everything."],
+  [10,"A few specialized programs in some schools","A few programs focus on areas like arts or science."],
+  [15,"Specialized schools across the district","Many schools focus on one area."]]},
+ {id:"tech",name:"Learning model and technology",q:"How should students use technology and online learning?",tiers:[
+  [3,"Shared devices, mostly in-person","Devices are shared and most learning is in-person."],
+  [5,"A device for every student","A laptop or tablet ready for class and homework."],
+  [8,"A device for every student plus hybrid and online options","Devices plus a mix of in-person and online learning."]]},
+ {id:"bld",name:"Building condition",q:"How much should we invest in our school buildings?",tiers:[
+  [12,"Urgent repairs only and no school renovations","Fix the problems that cannot wait."],
+  [25,"Limited school renovations and upgrades","Repairs plus heating, cooling and fresh air."],
+  [42,"Full modernization with flexible classrooms","Update buildings broadly, including flexible classrooms."]]},
+ {id:"safe",name:"Safety and welcome",q:"How should schools balance security and a welcoming feel?",tiers:[
+  [3,"Current security","Keep today's basic locks and cameras."],
+  [5,"Upgraded entrances and cameras","Stronger safety features at the door and inside."],
+  [8,"Upgraded security plus open, community-use spaces","Secure entrances with spaces that welcome the community."]]},
+ {id:"supp",name:"Student supports",q:"How much extra help should students get for academic and emotional needs?",tiers:[
+  [5,"Required supports only","Only the help the law requires."],
+  [10,"Some academic and emotional supports","Extra help in both areas, reaching some students."],
+  [18,"Significant academic and emotional supports","Extra help in both areas, reaching most students who need it."]]}
+];
+var C4=["#1d4289","#8fa3cc","#cbdcae","#a9c47f"];
+var C3=["#9fb2dc","#5f7fc0","#1d4289"];
 var NAMES=["Strongly Prefer A","Somewhat Prefer A","Somewhat Prefer B","Strongly Prefer B"];
-var pass="", q=0, hidden=true, data=null, dots=[], timer=null, gen=0, anim=0, W=0, H=0;
+var ORD=["1st","2nd","3rd"];
+var SLIDES=TRADEOFFS.map(function(t){return {kind:"t",t:t};})
+  .concat(CATS.map(function(c,i){return {kind:"b",c:c,i:i};}),[{kind:"r"}]);
+
+var pass="",step=0,hidden=true,data=null,dots=[],timer=null,gen=0,W=0,H=0,labels=[];
 function $(i){return document.getElementById(i);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
 var v=$("v");
 function el(n,a,t){var e=document.createElementNS("http://www.w3.org/2000/svg",n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;v.appendChild(e);return e;}
+function slide(){return SLIDES[step];}
 
+/* ---------- data ---------- */
+var people=[];   /* demo only */
+function draw(w){var r=Math.random(),a=0;for(var i=0;i<w.length;i++){a+=w[i];if(r<a)return i;}return w.length-1;}
+var WTS={cls:[.3,.45,.25],size:[.25,.45,.3],prog:[.35,.45,.2],tech:[.2,.5,.3],bld:[.15,.45,.4],safe:[.25,.45,.3],supp:[.1,.4,.5]};
+function simPerson(){
+  var t=TRADEOFFS.map(function(){return draw([.3,.25,.25,.2]);});
+  var p=CATS.map(function(c){return draw(WTS[c.id]);});
+  function tot(){return p.reduce(function(a,l,i){return a+CATS[i].tiers[l][0];},0);}
+  while(tot()>BUDGET){var best=-1,bc=-1;p.forEach(function(l,i){if(l>0){var c=Math.random();if(c>bc){bc=c;best=i;}}});p[best]--;}
+  return {t:t,p:p};
+}
+function demoData(){
+  var counts={},picks={};
+  TRADEOFFS.forEach(function(t){counts[t.id]=[0,0,0,0];});
+  CATS.forEach(function(c){for(var k=1;k<=3;k++)picks[c.id+k]=0;});
+  people.forEach(function(x){
+    x.t.forEach(function(a,i){counts[TRADEOFFS[i].id][a]++;});
+    x.p.forEach(function(l,i){picks[CATS[i].id+(l+1)]++;});
+  });
+  return {counts:counts,picks:picks,start:null};
+}
+function tCounts(){var c=data&&data.counts&&data.counts[slide().t.id];return c?c.slice():[0,0,0,0];}
+function catCounts(i){var p=(data&&data.picks)||{},id=CATS[i].id;return [+p[id+"1"]||0,+p[id+"2"]||0,+p[id+"3"]||0];}
+function counts(){var s=slide();return s.kind==="t"?tCounts():(s.kind==="b"?catCounts(s.i):[]);}
+function builders(){var m=0;CATS.forEach(function(c,i){m=Math.max(m,sum(catCounts(i)));});return m;}
+function budgetReady(){return DEMO||!!(data&&data.picks);}
+function avgSpend(i){var c=catCounts(i),n=sum(c);if(!n)return 0;return (c[0]*CATS[i].tiers[0][0]+c[1]*CATS[i].tiers[1][0]+c[2]*CATS[i].tiers[2][0])/n;}
+
+/* ---------- network (live mode) ---------- */
 function call(action){
-  var ctl=new AbortController(), to=setTimeout(function(){ctl.abort();},15000);
+  var ctl=new AbortController(),to=setTimeout(function(){ctl.abort();},15000);
   return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"live",action:action,passcode:pass}),signal:ctl.signal})
     .then(function(r){return r.text();})
-    .then(function(t){
-      var d; try{d=JSON.parse(t);}catch(_){throw new Error("setup");}
-      if(!d.ok) throw new Error(d.error||"setup");
-      return d;
-    }).finally(function(){clearTimeout(to);});
+    .then(function(t){var d;try{d=JSON.parse(t);}catch(_){throw new Error("setup");}if(!d.ok)throw new Error(d.error||"setup");return d;})
+    .finally(function(){clearTimeout(to);});
 }
 function explain(e){
   return e.message==="passcode"?"That passcode is not correct.":
@@ -130,123 +233,262 @@ function explain(e){
     "Could not connect. Check your internet connection and try again.";
 }
 function poll(){
-  var my=++gen; clearTimeout(timer);
-  call("counts").then(function(d){ if(my!==gen) return; data=d; status(""); sync(); },
-                      function(e){ if(my===gen) status(explain(e)+" Retrying."); })
-    .then(function(){ if(my===gen) timer=setTimeout(poll,REFRESH_MS); });
+  var my=++gen;clearTimeout(timer);
+  call("counts").then(function(d){if(my!==gen)return;data=d;status("");sync();},
+                      function(e){if(my===gen)status(explain(e)+" Retrying.");})
+    .then(function(){if(my===gen)timer=setTimeout(poll,REFRESH_MS);});
 }
 function status(msg){
-  var s=$("status"); s.classList.toggle("bad",!!msg);
-  s.textContent=msg||(data&&data.start?"Live. Counting since "+new Date(data.start).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Live. No session started, so earlier responses are included.");
+  var s=$("status");s.classList.toggle("bad",!!msg);
+  if(msg){s.textContent=msg;return;}
+  if(DEMO){s.textContent="Demo mode. Responses are simulated in this browser.";return;}
+  var base=data&&data.start?"Live. Counting since "+new Date(data.start).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Live. No session started, so earlier responses are included.";
+  s.textContent=base+(data&&!data.picks?" Budget results are not coming from the script yet.":"");
 }
-function counts(){ var c=data&&data.counts&&data.counts[TRADEOFFS[q].id]; return c?c.slice():[0,0,0,0]; }
 
-/* geometry, recalculated to fit whatever screen or projector is in use */
-function geo(c){
-  var total=c[0]+c[1]+c[2]+c[3], most=Math.max(total,40);
-  var base=H-52, room=base-34, per=5;
-  var s=Math.min(44, W/4/(per+1), room/Math.ceil(Math.max.apply(null,c.concat(20))/per));
-  var hs=Math.min(32, room/Math.ceil(most/per));
-  return {base:base,per:per,s:s,hs:hs,x:[W*.125,W*.35,W*.65,W*.875]};
+/* ---------- chart ---------- */
+function cfg(){
+  return slide().kind==="t"?{k:4,xs:[.125,.35,.65,.875],col:C4,foot:52,lines:[.5]}
+                           :{k:3,xs:[1/6,.5,5/6],col:C3,foot:26,lines:[1/3,2/3]};
 }
-var labels=[];
+function geo(c){
+  var cf=cfg(),k=cf.k,total=sum(c),most=Math.max(total,40),base=H-cf.foot,room=base-34,per=5;
+  var s=Math.min(44,W/k/(per+1),room/Math.ceil(Math.max.apply(null,c.concat(20))/per));
+  var hs=Math.min(32,room/Math.ceil(most/per));
+  return {base:base,per:per,s:s,hs:hs,x:cf.xs.map(function(f){return W*f;})};
+}
 function frame(){
-  W=$("chart").clientWidth; H=$("chart").clientHeight;
-  v.setAttribute("viewBox","0 0 "+W+" "+H); v.textContent="";
-  var g=geo(counts());
-  el("line",{x1:W/2,y1:4,x2:W/2,y2:H-2,stroke:"#DADDE2","stroke-dasharray":"5 5"});
+  W=$("chart").clientWidth;H=$("chart").clientHeight;
+  v.setAttribute("viewBox","0 0 "+W+" "+H);v.textContent="";
+  var cf=cfg(),g=geo(counts()),isT=slide().kind==="t";
+  cf.lines.forEach(function(f){el("line",{x1:W*f,y1:4,x2:W*f,y2:H-2,stroke:"#DADDE2","stroke-dasharray":"5 5"});});
   el("line",{x1:8,y1:g.base,x2:W-8,y2:g.base,stroke:"#DADDE2","stroke-width":2});
   var small=W<720;
   labels=g.x.map(function(x,i){
-    el("circle",{cx:x,cy:g.base+16,r:(i===0||i===3)?9:7,fill:C[i],stroke:"#23262B","stroke-width":1.5});
-    var name=NAMES[i].split(" ");
-    var t=el("text",{x:x,y:g.base+(small?36:44),"text-anchor":"middle","font-size":small?11:15,"font-weight":700,fill:"#23262B"},small?name[0]:NAMES[i]);
-    if(small) el("text",{x:x,y:g.base+50,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#23262B"},name.slice(1).join(" "));
+    if(isT){
+      el("circle",{cx:x,cy:g.base+16,r:(i===0||i===3)?9:7,fill:C4[i],stroke:"#23262B","stroke-width":1.5});
+      var name=NAMES[i].split(" ");
+      el("text",{x:x,y:g.base+(small?36:44),"text-anchor":"middle","font-size":small?11:15,"font-weight":700,fill:"#23262B"},small?name[0]:NAMES[i]);
+      if(small)el("text",{x:x,y:g.base+50,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#23262B"},name.slice(1).join(" "));
+    }
     return el("text",{x:x,y:0,"text-anchor":"middle","font-size":22,"font-weight":700,fill:"#23262B"});
   });
   dots.forEach(function(d){v.appendChild(d.e);});
 }
-/* match the circles to the latest counts: move changed answers, add new ones, drop extras */
 function reconcile(c){
-  var have=[0,0,0,0], spare=[];
-  dots=dots.filter(function(d){ if(have[d.c]<c[d.c]){have[d.c]++; return true;} spare.push(d); return false; });
-  for(var i=0;i<4;i++){
+  var have=c.map(function(){return 0;}),spare=[];
+  dots=dots.filter(function(d){if(d.c<c.length&&have[d.c]<c[d.c]){have[d.c]++;return true;}spare.push(d);return false;});
+  for(var i=0;i<c.length;i++){
     while(have[i]<c[i]){
       var d=spare.shift();
-      if(!d){ var x=W/2+(Math.random()-.5)*W*.4; d={pos:[x,-12],e:el("circle",{cx:x,cy:-12,r:8})}; }
-      d.c=i; dots.push(d); have[i]++;
+      if(!d){var x=W/2+(Math.random()-.5)*60;var e=el("circle",{cx:0,cy:0,r:8,fill:"#b4b2a9",transform:"translate("+x+",-12)"});d={e:e,x:x,y:-12};}
+      d.c=i;dots.push(d);have[i]++;
     }
   }
   spare.forEach(function(d){d.e.remove();});
 }
-function place(){
-  var c=counts(), g=geo(c), k=[0,0,0,0], now=performance.now(), lag=0;
+/* Each dot flies from where it is to where it belongs. On a reveal they leave the grey pile a few at a time,
+   alternating between sides, arc across, and the count above each side ticks up as they land. */
+var raf=0,waitTimer=0,HOLD_MS=900,FLY_MS=1200;
+function place(hold,snap){
+  var c=counts(),g=geo(c),cf=cfg(),isT=slide().kind==="t",k=c.map(function(){return 0;}),movers=[],now=performance.now();
   dots.forEach(function(d,i){
-    var end,r;
-    if(hidden){ end=[W/2+(i%g.per-(g.per-1)/2)*g.hs, g.base-g.hs/2-3-Math.floor(i/g.per)*g.hs]; r=g.hs*.43; }
-    else{ var m=k[d.c]++; end=[g.x[d.c]+(m%g.per-(g.per-1)/2)*g.s, g.base-g.s/2-3-Math.floor(m/g.per)*g.s]; r=g.s*((d.c===0||d.c===3)?.47:.37); }
-    d.e.setAttribute("r",r); d.e.setAttribute("fill",hidden?"#b4b2a9":C[d.c]);
-    if(!d.end||Math.abs(d.end[0]-end[0])>.5||Math.abs(d.end[1]-end[1])>.5){ d.from=d.pos.slice(); d.end=end; d.t=now+Math.min(lag++*45,1400); }
+    var end,r,m=0;
+    if(hidden){end=[W/2+(i%g.per-(g.per-1)/2)*g.hs,g.base-g.hs/2-3-Math.floor(i/g.per)*g.hs];r=g.hs*.43;}
+    else{m=k[d.c]++;end=[g.x[d.c]+(m%g.per-(g.per-1)/2)*g.s,g.base-g.s/2-3-Math.floor(m/g.per)*g.s];r=g.s*(isT?((d.c===0||d.c===3)?.47:.37):.42);}
+    var fill=hidden?"#b4b2a9":cf.col[d.c];
+    if(d.tx===end[0]&&d.ty===end[1]&&d.fill===fill&&d.r===r)return;   /* already there or on the way */
+    d.tx=end[0];d.ty=end[1];d.fill=fill;d.r=r;d.order=m;movers.push(d);
   });
-  labels.forEach(function(t,i){
-    t.textContent=hidden?"":c[i];
-    t.setAttribute("y",g.base-Math.ceil(c[i]/g.per)*g.s-12);
+  movers.sort(function(a,b){return a.order-b.order||a.c-b.c;});
+  var gap=Math.min(hidden?25:70,(hidden?600:2000)/(movers.length||1)),last=0;
+  movers.forEach(function(d,n){
+    d.fx=d.x;d.fy=d.y;d.moving=true;d.gone=false;
+    d.dur=snap||calm?0:(hidden?800:FLY_MS);
+    d.t0=now+(snap||calm?0:(hold||0)+n*gap);
+    d.arc=hidden?0:Math.min(110,Math.abs(d.tx-d.fx)*.28+25);
+    last=Math.max(last,d.t0+d.dur-now);
   });
-  cancelAnimationFrame(anim); anim=requestAnimationFrame(step);
+  /* every number sits at the height of the tallest stack, zeros included */
+  var top=g.base-Math.ceil(Math.max.apply(null,c)/g.per)*g.s-12;
+  labels.forEach(function(t){t.setAttribute("y",top);v.appendChild(t);});
+  tick();
+  return last;
 }
-var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-function step(){
-  var now=performance.now(), more=false;
+function tick(){
+  cancelAnimationFrame(raf);
+  var now=performance.now(),busy=false,landed=[0,0,0,0];
   dots.forEach(function(d){
-    var p=calm?1:Math.min(1,Math.max(0,(now-d.t)/900)), o=1-Math.pow(1-p,3);
-    d.pos=[d.from[0]+(d.end[0]-d.from[0])*o, d.from[1]+(d.end[1]-d.from[1])*o];
-    d.e.setAttribute("cx",d.pos[0]); d.e.setAttribute("cy",d.pos[1]);
-    if(p<1) more=true;
+    if(d.moving&&now>=d.t0){
+      if(!d.gone){d.gone=true;d.e.setAttribute("fill",d.fill);d.e.setAttribute("r",d.r);v.appendChild(d.e);}
+      var p=d.dur?Math.min(1,(now-d.t0)/d.dur):1,q=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+      d.x=d.fx+(d.tx-d.fx)*q;
+      d.y=p<1?Math.max(d.r,d.fy+(d.ty-d.fy)*q-d.arc*Math.sin(Math.PI*p)):d.ty;
+      d.e.setAttribute("transform","translate("+d.x+","+d.y+")");
+      if(p===1)d.moving=false;
+    }
+    if(d.moving)busy=true;else landed[d.c]++;
   });
-  if(more) anim=requestAnimationFrame(step);
+  labels.forEach(function(t,i){t.textContent=hidden?"":landed[i];});
+  if(busy)raf=requestAnimationFrame(tick);
+}
+/* hold the percentages back until the dots have mostly landed */
+function holdPercents(ms){
+  clearTimeout(waitTimer);
+  var c=$("cards");
+  if(!ms||calm){c.classList.remove("wait");return;}
+  c.classList.add("wait");
+  waitTimer=setTimeout(function(){c.classList.remove("wait");},Math.max(0,ms-300));
+}
+
+/* ---------- receipt ---------- */
+var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,rollTimer=0,lastReceipt=null;
+function receiptHtml(){
+  var n=builders(),h="",tot=0;
+  var av=CATS.map(function(c,i){return Math.round(avgSpend(i));});av.forEach(function(a){tot+=a;});
+  h+='<div class="ce"><b>Right for the Future</b>School District of Lancaster<br>Built by '+n+' participant'+(n===1?'':'s')+'</div>';
+  if(hidden||!n) return h;
+  h+='<div class="dsh"></div>';
+  CATS.forEach(function(c,i){
+    var cn=catCounts(i),m=sum(cn),o=[0,1,2].sort(function(x,y){return cn[y]-cn[x];});
+    h+='<div class="it"><div class="l1"><span>'+esc(c.name)+'</span><span class="dt"></span><span>$'+av[i]+'</span></div>';
+    if(m){for(var r=0;r<3;r++){h+='<div class="rk'+(r===0?' f':(r===2?' t':''))+'"><span class="a">'+ORD[r]+'</span><span class="z">'+esc(c.tiers[o[r]][1])+'</span><span class="p">'+Math.round(100*cn[o[r]]/m)+'%</span></div>';}}
+    h+='</div>';
+  });
+  h+='<div class="dsh" style="margin-top:14px"></div>';
+  h+='<div class="tl"><span>Budget</span><span>$'+BUDGET+'</span></div><div class="tl"><span>Left unspent</span><span>$'+(BUDGET-tot)+'</span></div><div class="tt"><span>Average total</span><span>$'+tot+'</span></div><div class="dsh"></div>';
+  var bars="";[3,1,2,1,3,2,1,1,3,2,1,2,3,1,1,2,3,1,2,1,3,2,1,1,2,3,1,2].forEach(function(w){bars+='<i style="width:'+w+'px"></i>';});
+  h+='<div class="bc">'+bars+'</div><div class="ce">Thank you for helping shape our schools</div>';
+  return h;
+}
+/* the receipt prints all at once: the paper feeds out of the slot while the sheet lengthens */
+function renderReceipt(dur){
+  var pw=$("pw"),rp=$("rp"),old=pw.offsetHeight,html=receiptHtml();
+  if(!dur&&html===lastReceipt)return;   /* a live refresh with nothing new must not cut off the printing */
+  lastReceipt=html;
+  clearTimeout(rollTimer);
+  rp.innerHTML=html;
+  pw.style.transition="none";rp.style.transition="none";rp.style.transform="none";pw.style.height="auto";
+  var nu=pw.offsetHeight;
+  if(!dur||calm||!old||old===nu)return;
+  var d=nu-old;
+  pw.style.height=old+"px";
+  if(d>0)rp.style.transform="translateY("+(-d)+"px)";
+  void pw.offsetHeight;
+  var ease="cubic-bezier(.25,.6,.25,1)";
+  pw.style.transition="height "+dur+"s "+ease;rp.style.transition="transform "+dur+"s "+ease;
+  pw.style.height=nu+"px";rp.style.transform="translateY(0)";
+  rollTimer=setTimeout(function(){pw.style.transition="none";rp.style.transition="none";pw.style.height="auto";},dur*1000+80);
+  var sv=$("sview"),t0=performance.now();
+  (function follow(){if(d>0)sv.scrollTop=sv.scrollHeight;if(performance.now()-t0<dur*1000+100)requestAnimationFrame(follow);})();
+}
+
+/* ---------- slides ---------- */
+function buildCards(){
+  var s=slide(),h="";
+  if(s.kind==="t"){
+    h='<div class="cd a"><div class="pc" id="p0"></div><div class="sm" id="l0"></div><h2><span class="bg">A</span>'+esc(s.t.left)+'</h2><p class="ds">'+esc(s.t.leftDesc)+'</p></div>'+
+      '<div class="cd b"><div class="pc" id="p1"></div><div class="sm" id="l1"></div><h2><span class="bg">B</span>'+esc(s.t.right)+'</h2><p class="ds">'+esc(s.t.rightDesc)+'</p></div>';
+    $("cards").style.gridTemplateColumns="repeat(2,minmax(0,1fr))";
+  }else{
+    h=s.c.tiers.map(function(t,k){return '<div class="cd t'+k+'"><div class="pc" id="p'+k+'"></div><div class="sm" id="l'+k+'"></div><h2><span class="bg">$'+t[0]+'</span>'+esc(t[1])+'</h2><p class="ds">'+esc(t[2])+'</p></div>';}).join("");
+    $("cards").style.gridTemplateColumns="repeat(3,minmax(0,1fr))";
+  }
+  $("cards").innerHTML=h;
 }
 function summary(){
-  var c=counts(), n=c[0]+c[1]+c[2]+c[3], on=!hidden&&n, a=n?Math.round(100*(c[0]+c[1])/n):0;
-  $("n").textContent=n+(n===1?" person has answered":" people have answered");
-  $("pa").textContent=on?a+"%":""; $("pb").textContent=on?(100-a)+"%":"";
-  $("la").textContent=on?"prefer A":""; $("lb").textContent=on?"prefer B":"";
-  v.setAttribute("aria-label",hidden?n+" responses, results hidden":NAMES.map(function(s,i){return s+": "+c[i];}).join(", "));
+  var s=slide(),c=counts(),t=sum(c),on=!hidden&&t;
+  if(s.kind==="t"){
+    $("n").textContent=t+(t===1?" person has answered":" people have answered");
+    var a=t?Math.round(100*(c[0]+c[1])/t):0;
+    $("p0").textContent=on?a+"%":"";$("p1").textContent=on?(100-a)+"%":"";
+    $("l0").textContent=on?"prefer A":"";$("l1").textContent=on?"prefer B":"";
+    v.setAttribute("aria-label",hidden?t+" responses, results hidden":NAMES.map(function(x,i){return x+": "+c[i];}).join(", "));
+  }else if(s.kind==="b"){
+    var b=builders();
+    $("n").textContent=b+(b===1?" person has built a school":" people have built a school");
+    for(var k=0;k<3;k++){$("p"+k).textContent=on?Math.round(100*c[k]/t)+"%":"";$("l"+k).textContent=on?"chose this level":"";}
+    v.setAttribute("aria-label",hidden?t+" responses, results hidden":s.c.tiers.map(function(x,i){return x[1]+": "+c[i];}).join(", "));
+    var sb=$("sub");sb.hidden=false;
+    sb.textContent=budgetReady()?"Each person chose one level for "+s.c.name.toLowerCase()+" from their $100. Levels are shown from lowest to highest cost.":"Budget results are not available from the script yet. It needs to send a picks field with the number of people at each level.";
+  }else{
+    var r=builders();
+    $("n").textContent=r+" participant"+(r===1?"":"s");
+  }
 }
-function sync(){ summary(); reconcile(counts()); place(); }
-function redraw(){ frame(); dots.forEach(function(d){d.end=null;}); sync(); }
+function sync(){
+  summary();
+  if(slide().kind==="r"){renderReceipt(0);}
+  else{reconcile(counts());place();}
+}
+function btnText(){
+  return slide().kind==="r"?(hidden?"Print receipt":"Hide receipt"):(hidden?"Reveal results":"Hide results");
+}
 function render(){
-  var t=TRADEOFFS[q];
-  $("cat").textContent=t.cat+" · Question "+(q+1)+" of "+TRADEOFFS.length;
-  $("q").textContent=t.prompt; $("ta").textContent=t.left; $("tb").textContent=t.right; $("da").textContent=t.leftDesc; $("db").textContent=t.rightDesc;
-  $("hide").textContent=hidden?"Reveal results":"Hide results";
-  $("prev").disabled=q===0; $("next").disabled=q===TRADEOFFS.length-1;
-  summary(); redraw();
+  var s=slide(),onR=s.kind==="r";
+  $("cview").hidden=onR;$("sview").hidden=!onR;
+  if(!onR){
+    var tl=TRADEOFFS.length;
+    $("cat").textContent=s.kind==="t"?s.t.cat+" · Question "+(step+1)+" of "+tl:"Build Your Future School · Category "+(s.i+1)+" of "+CATS.length;
+    $("q").textContent=s.kind==="t"?s.t.prompt:s.c.q;
+    $("q").className=s.kind==="b"?"tight":"";
+    $("sub").hidden=s.kind==="t";
+    buildCards();clearDots();frame();
+  }
+  $("hide").textContent=btnText();
+  $("prev").disabled=step===0;$("next").disabled=step===SLIDES.length-1;
+  holdPercents(0);
+  if(!hidden){
+    /* results stay on between slides: start from the hidden state, then play the reveal */
+    hidden=true;
+    if(onR){lastReceipt=null;renderReceipt(0);hidden=false;renderReceipt(2.4);}
+    else{reconcile(counts());place(0,true);hidden=false;holdPercents(place(HOLD_MS));}
+  }
+  sync();
 }
-function clearDots(){ dots.forEach(function(d){d.e.remove();}); dots=[]; }
-function move(by){ var n=q+by; if(n<0||n>=TRADEOFFS.length) return; q=n; hidden=true; clearDots(); render(); }
+function clearDots(){cancelAnimationFrame(raf);dots.forEach(function(d){d.e.remove();});dots=[];}
+function move(by){var n=step+by;if(n<0||n>=SLIDES.length)return;step=n;if($("sview")){$("sview").scrollTop=0;}render();}
+function toggle(){
+  hidden=!hidden;$("hide").textContent=btnText();
+  if(slide().kind==="r"){summary();renderReceipt(hidden?0.6:2.4);}
+  else{summary();reconcile(counts());holdPercents(hidden?(place(),0):place());}
+}
 $("prev").addEventListener("click",function(){move(-1);});
 $("next").addEventListener("click",function(){move(1);});
-$("hide").addEventListener("click",function(){ hidden=!hidden; this.textContent=hidden?"Reveal results":"Hide results"; sync(); });
-$("new").addEventListener("click",function(){
-  if(!window.confirm("Start a new session? Counts will restart at zero. Nothing is deleted from your spreadsheet.")) return;
-  var b=this; b.disabled=true; ++gen; clearTimeout(timer);
-  call("start").then(function(d){ data=d; q=0; hidden=true; clearDots(); render(); status(""); },
-                     function(e){ status(explain(e)+" The new session was not started."); window.alert("The new session was not started. "+explain(e)); })
-    .then(function(){ b.disabled=false; poll(); });
-});
-/* arrow keys and presentation clickers */
+$("hide").addEventListener("click",toggle);
 document.addEventListener("keydown",function(e){
-  if($("app").hidden) return;
+  if($("app").hidden)return;
+  if(e.target&&e.target.tagName==="INPUT")return;
   if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();move(1);}
   if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();move(-1);}
+  if(e.key===" "){e.preventDefault();toggle();}
 });
-var rs; window.addEventListener("resize",function(){ clearTimeout(rs); rs=setTimeout(function(){ if(!$("app").hidden) redraw(); },150); });
-$("gate").addEventListener("submit",function(e){
-  e.preventDefault(); pass=$("pass").value; $("go").disabled=true; $("gate-err").textContent="Checking...";
-  call("counts").then(function(d){
-    data=d; $("gate").hidden=true; $("app").hidden=false; $("pass").value=""; render(); status(""); timer=setTimeout(poll,REFRESH_MS);
-  },function(err){ $("gate-err").textContent=explain(err); }).then(function(){ $("go").disabled=false; });
-});
+var rs;window.addEventListener("resize",function(){clearTimeout(rs);rs=setTimeout(function(){if(!$("app").hidden&&slide().kind!=="r"){frame();dots.forEach(function(d){});sync();}},150);});
+
+/* ---------- start ---------- */
+function refreshDemo(){data=demoData();status("");sync();}
+function open(){$("gate").hidden=true;$("app").hidden=false;render();status("");}
+if(DEMO){
+  $("demo").hidden=false;$("new").textContent="Reset";
+  for(var i=0;i<48;i++)people.push(simPerson());
+  data=demoData();open();
+  $("add").addEventListener("click",function(){for(var i=0;i<10;i++)people.push(simPerson());refreshDemo();});
+  $("auto").addEventListener("change",function(){clearInterval(timer);if(this.checked)timer=setInterval(function(){for(var i=0;i<2;i++)people.push(simPerson());refreshDemo();},REFRESH_MS);});
+  $("new").addEventListener("click",function(){people=[];refreshDemo();});
+}else{
+  $("new").addEventListener("click",function(){
+    if(!window.confirm("Start a new session? Counts will restart at zero. Nothing is deleted from your spreadsheet."))return;
+    var b=this;b.disabled=true;++gen;clearTimeout(timer);
+    call("start").then(function(d){data=d;step=0;hidden=true;clearDots();render();status("");},
+                       function(e){status(explain(e)+" The new session was not started.");window.alert("The new session was not started. "+explain(e));})
+      .then(function(){b.disabled=false;poll();});
+  });
+  $("gate").addEventListener("submit",function(e){
+    e.preventDefault();pass=$("pass").value;$("go").disabled=true;$("gate-err").textContent="Checking...";
+    call("counts").then(function(d){data=d;$("pass").value="";open();timer=setTimeout(poll,REFRESH_MS);},
+                        function(err){$("gate-err").textContent=explain(err);}).then(function(){$("go").disabled=false;});
+  });
+}
 })();
 </script>
 </body></html>
