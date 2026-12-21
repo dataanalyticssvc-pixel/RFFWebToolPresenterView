@@ -36,6 +36,11 @@ h2{font-size:clamp(.95rem,2.4vh,1.5rem);line-height:1.25;margin:0 0 6px}
 #chart{flex:1;min-height:210px;position:relative;margin:6px 0}#chart svg{position:absolute;inset:0;width:100%;height:100%}
 .pc,.sm{transition:opacity .5s}#cards.wait .pc,#cards.wait .sm{opacity:0;transition:none}
 #hide{min-width:190px}
+/* time frame */
+#tf{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;border:2px solid #DADDE2;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:.75rem}
+#tf label{display:grid;gap:3px;font-weight:700}#tf input{font-weight:400;font-size:.8rem;padding:6px 8px}#tf button{padding:8px 14px;font-size:.8rem}
+#tf .err{flex-basis:100%;min-height:0}
+button.on{background:#FFF3C4;border-color:#E0C65C;color:#5C4B00}
 /* receipt */
 #sview{flex:1;min-height:0;overflow:auto;padding:6px 0 10px}
 .rc{width:min(520px,100%);margin:0 auto;font-family:"Courier New",Courier,monospace;color:#2B2A27;font-size:clamp(12px,1.9vh,15px)}
@@ -86,9 +91,19 @@ h2{font-size:clamp(.95rem,2.4vh,1.5rem);line-height:1.25;margin:0 0 6px}
       <div class="demo" id="demo" hidden><span class="tag">DEMO DATA</span>
         <button id="add" type="button">Add 10 responses</button>
         <label><input id="auto" type="checkbox" style="padding:0;width:auto"> Trickle in</label></div>
+      <button id="tfbtn" type="button" aria-expanded="false" aria-controls="tf">Time frame</button>
       <button id="new" type="button">Start new session</button>
     </div>
   </div>
+
+  <form id="tf" hidden>
+    <label>From<input id="from" type="datetime-local" required></label>
+    <label>To (blank = now)<input id="to" type="datetime-local"></label>
+    <button class="dk" id="tfgo">Show these responses</button>
+    <button id="today" type="button">Today</button>
+    <button id="tfoff" type="button">Back to current session</button>
+    <p class="err" id="tf-err" role="alert"></p>
+  </form>
 
   <div id="cview">
     <div id="cat"></div>
@@ -194,6 +209,7 @@ var ORD=["1st","2nd","3rd"];
 var SLIDES=TRADEOFFS.map(function(t){return {kind:"t",t:t};})
   .concat(CATS.map(function(c,i){return {kind:"b",c:c,i:i};}),[{kind:"r"}]);
 
+var range=null;   /* {from,to} as ISO strings while looking at a set time frame */
 var pass="",step=0,hidden=true,data=null,dots=[],timer=null,gen=0,W=0,H=0,labels=[];
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -211,13 +227,13 @@ function simPerson(){
   var p=CATS.map(function(c){return draw(WTS[c.id]);});
   function tot(){return p.reduce(function(a,l,i){return a+CATS[i].tiers[l][0];},0);}
   while(tot()>BUDGET){var best=-1,bc=-1;p.forEach(function(l,i){if(l>0){var c=Math.random();if(c>bc){bc=c;best=i;}}});p[best]--;}
-  return {t:t,p:p};
+  return {t:t,p:p,ts:Date.now()};
 }
 function demoData(){
   var counts={},picks={};
   TRADEOFFS.forEach(function(t){counts[t.id]=[0,0,0,0];});
   CATS.forEach(function(c){for(var k=1;k<=3;k++)picks[c.id+k]=0;});
-  people.forEach(function(x){
+  people.filter(function(x){return !range||(x.ts>=Date.parse(range.from)&&(!range.to||x.ts<=Date.parse(range.to)));}).forEach(function(x){
     x.t.forEach(function(a,i){counts[TRADEOFFS[i].id][a]++;});
     x.p.forEach(function(l,i){picks[CATS[i].id+(l+1)]++;});
   });
@@ -231,28 +247,32 @@ function budgetReady(){return DEMO||!!(data&&data.picks);}
 function avgSpend(i){var c=catCounts(i),n=sum(c);if(!n)return 0;return (c[0]*CATS[i].tiers[0][0]+c[1]*CATS[i].tiers[1][0]+c[2]*CATS[i].tiers[2][0])/n;}
 
 /* ---------- network (live mode) ---------- */
-function call(action){
+function call(action,r){
   var ctl=new AbortController(),to=setTimeout(function(){ctl.abort();},15000);
-  return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"live",action:action,passcode:pass}),signal:ctl.signal})
+  return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"live",action:action,passcode:pass,from:r?r.from:undefined,to:r&&r.to?r.to:undefined}),signal:ctl.signal})
     .then(function(r){return r.text();})
-    .then(function(t){var d;try{d=JSON.parse(t);}catch(_){throw new Error("setup");}if(!d.ok)throw new Error(d.error||"setup");return d;})
+    .then(function(t){var d;try{d=JSON.parse(t);}catch(_){throw new Error("setup");}if(!d.ok)throw new Error(d.error||"setup");
+      if(r&&!d.ranged)throw new Error("norange");   /* an older script ignores the dates and returns the session counts */
+      return d;})
     .finally(function(){clearTimeout(to);});
 }
 function explain(e){
-  return e.message==="passcode"?"That passcode is not correct.":
+  return e.message==="norange"?"The Google Script does not support time frames yet, so nothing was changed.":
+    e.message==="passcode"?"That passcode is not correct.":
     e.message==="nopasscode"?"No passcode has been set in Apps Script yet.":
     e.message==="setup"?"The script did not answer as expected. Check that the new version is deployed.":
     "Could not connect. Check your internet connection and try again.";
 }
 function poll(){
   var my=++gen;clearTimeout(timer);
-  call("counts").then(function(d){if(my!==gen)return;data=d;status("");sync();},
+  call("counts",range).then(function(d){if(my!==gen)return;data=d;status("");sync();},
                       function(e){if(my===gen)status(explain(e)+" Retrying.");})
     .then(function(){if(my===gen)timer=setTimeout(poll,REFRESH_MS);});
 }
 function status(msg){
   var s=$("status");s.classList.toggle("bad",!!msg);
   if(msg){s.textContent=msg;return;}
+  if(range){s.textContent=(DEMO?"Demo mode. ":"")+"Showing responses from "+rangeText()+".";return;}
   if(DEMO){s.textContent="Demo mode. Responses are simulated in this browser.";return;}
   var base=data&&data.start?"Live. Counting since "+new Date(data.start).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Live. No session started, so earlier responses are included.";
   s.textContent=base+(data&&!data.picks?" Budget results are not coming from the script yet.":"");
@@ -358,7 +378,7 @@ var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").match
 function receiptHtml(){
   var n=builders(),h="",tot=0;
   var av=CATS.map(function(c,i){return Math.round(avgSpend(i));});av.forEach(function(a){tot+=a;});
-  h+='<div class="ce"><b>Right for the Future</b>School District of Lancaster<br>Built by '+n+' participant'+(n===1?'':'s')+'</div>';
+  h+='<div class="ce"><b>Right for the Future</b>School District of Lancaster<br>Built by '+n+' participant'+(n===1?'':'s')+(range?'<br>'+esc(rangeText()):'')+'</div>';
   if(hidden||!n) return h;
   h+='<div class="dsh"></div>';
   h+='<div class="items">';
@@ -490,12 +510,41 @@ document.addEventListener("keydown",function(e){
 });
 var rs;window.addEventListener("resize",function(){clearTimeout(rs);rs=setTimeout(function(){if($("app").hidden)return;if(slide().kind==="r"){lastReceipt=null;renderReceipt(0);}else{frame();sync();}},150);});
 
+/* ---------- time frame ---------- */
+function when(iso){return new Date(iso).toLocaleString([],{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});}
+function rangeText(){return when(range.from)+" to "+(range.to?when(range.to):"now");}
+function local(d){function p(n){return (n<10?"0":"")+n;}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());}
+function relayout(){if(slide().kind==="r"){lastReceipt=null;renderReceipt(0);}else{frame();sync();}}
+function showRange(r){
+  range=r;$("tfbtn").classList.toggle("on",!!r);$("tfbtn").textContent=r?"Time frame: on":"Time frame";
+}
+function applyRange(r){
+  var err=$("tf-err");err.textContent="";
+  if(DEMO){showRange(r);refreshDemo();return;}
+  var my=++gen;clearTimeout(timer);$("tfgo").disabled=$("tfoff").disabled=true;
+  call("counts",r).then(function(d){if(my!==gen)return;showRange(r);data=d;status("");sync();},
+                        function(e){if(my===gen){err.textContent=explain(e);relayout();}})
+    .then(function(){$("tfgo").disabled=$("tfoff").disabled=false;if(my===gen)timer=setTimeout(poll,REFRESH_MS);});
+}
+$("tfbtn").addEventListener("click",function(){
+  var f=$("tf");f.hidden=!f.hidden;this.setAttribute("aria-expanded",String(!f.hidden));relayout();
+});
+$("tf").addEventListener("submit",function(e){
+  e.preventDefault();
+  var a=new Date($("from").value),b=$("to").value?new Date($("to").value):null;
+  if(b)b=new Date(b.getTime()+59999);   /* include the whole end minute */
+  if(b&&b<a){$("tf-err").textContent="The end time is before the start time.";relayout();return;}
+  applyRange({from:a.toISOString(),to:b?b.toISOString():null});
+});
+$("today").addEventListener("click",function(){var d=new Date();d.setHours(0,0,0,0);$("from").value=local(d);$("to").value="";$("tf").requestSubmit();});
+$("tfoff").addEventListener("click",function(){$("from").value=$("to").value="";applyRange(null);});
+
 /* ---------- start ---------- */
 function refreshDemo(){data=demoData();status("");sync();}
 function open(){$("gate").hidden=true;$("app").hidden=false;render();status("");}
 if(DEMO){
   $("demo").hidden=false;$("new").textContent="Reset";
-  for(var i=0;i<48;i++)people.push(simPerson());
+  for(var i=0;i<48;i++){var sp=simPerson();sp.ts-=Math.random()*14*864e5;people.push(sp);}
   data=demoData();open();
   $("add").addEventListener("click",function(){for(var i=0;i<10;i++)people.push(simPerson());refreshDemo();});
   $("auto").addEventListener("change",function(){clearInterval(timer);if(this.checked)timer=setInterval(function(){for(var i=0;i<2;i++)people.push(simPerson());refreshDemo();},REFRESH_MS);});
@@ -504,7 +553,7 @@ if(DEMO){
   $("new").addEventListener("click",function(){
     if(!window.confirm("Start a new session? Counts will restart at zero. Nothing is deleted from your spreadsheet."))return;
     var b=this;b.disabled=true;++gen;clearTimeout(timer);
-    call("start").then(function(d){data=d;step=0;hidden=true;clearDots();render();status("");},
+    call("start").then(function(d){showRange(null);data=d;step=0;hidden=true;clearDots();render();status("");},
                        function(e){status(explain(e)+" The new session was not started.");window.alert("The new session was not started. "+explain(e));})
       .then(function(){b.disabled=false;poll();});
   });
