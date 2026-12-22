@@ -29,6 +29,21 @@ button[aria-pressed=true]{background:#23262B;border-color:#23262B;color:#fff}
 .page h2{margin:0 0 6px;font-size:20px}
 .page h3{margin:8px 0 2px;font-size:13px}
 .block+.block{margin-top:22px}
+.block+.block.tight{margin-top:9px}
+.key i{flex:none}
+.qp{font-size:9.5px}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ends b+b{text-align:right}
+.grow{display:flex;align-items:center;gap:8px;margin-top:3px}
+.who{width:150px;flex:none;line-height:1.15}
+.pct{width:34px;flex:none}.pct.l{text-align:right}
+.sbar{flex:1;display:flex;height:13px;border-radius:4px;overflow:hidden;background:#EEF0F2}
+.sbar i{display:block;font-style:normal;font-weight:700;font-size:10px;text-align:center;overflow:hidden;min-width:0}
+.sbar.tall{height:18px;line-height:18px;gap:2px;background:#fff}
+.cat{font-size:12px;font-weight:700;border-bottom:1px solid #DADDE2;padding-bottom:2px}
+.levels{display:flex;gap:10px;margin:3px 0;font-size:9.5px}
+.levels div{flex:1;display:flex;gap:5px;align-items:flex-start}
+.levels i{flex:none;width:11px;height:11px;border-radius:2px}
 .page p{margin:4px 0}
 .page table{border-collapse:collapse;width:100%}
 .page th,.page td{padding:3px 4px;border-bottom:1px solid #DADDE2;text-align:center;vertical-align:middle}
@@ -345,23 +360,34 @@ function splitBlocks(sp,out){
   var answered=base.filter(function(r){return def.of(r).filter(Boolean).length;}).length;
   var intro=note(answered+' of '+base.length+' answered.'+(def.overlap?' People can be in more than one group.':''));
   if(groups.length<2){out.push({html:title+intro+'<p>This selection has only one group, so there is nothing to compare.</p>'});return;}
-  var head=groups.map(function(g){return esc(g.label)+'<br>n = '+g.rows.length;}),two=groups.length===2;
-  var h1='<h3>Leaning toward option A</h3>'+table(['Option A'].concat(head,two?['Gap']:[]),TQ.map(function(q){
-    var v=groups.map(function(g){var c=tqCounts(g.rows,q[0]),n=sum(c);return n<CTX.min?null:pc(c[0]+c[1],n);});
-    return tr([esc(q[2])].concat(v.map(function(x){return x==null?'–':x+'%';}),two?[v[0]==null||v[1]==null?'–':(v[0]-v[1]>0?'+':'')+(v[0]-v[1])]:[]));
-  }).join(''));
-  var h2='<h3>Budget choices: share choosing each of the three levels</h3>'+table(['Category'].concat(head),CATS.map(function(cat){
-    return tr(['<b>'+esc(cat[1])+'</b><br><span class="muted" style="font-size:9.5px">'+cat[2].map(function(t){return '$'+t[0];}).join(' / ')+'</span>'].concat(groups.map(function(g){var c=budCounts(g.rows,cat[0]);return sum(c)<CTX.min?'–':shares(c).map(function(v){return v+'%';}).join(' / ');})));
-  }).join(''));
-  out.push({html:title+intro+h1},{html:h2,alone:title+h2});
+  var TRADE=['#1d4289','#a9b6d2','#d4e2bf','#a9c47f'],COST=['#a9c47f','#CA3632','#1d4289'];
+  function key(colors,labels){return '<div class="key">'+labels.map(function(l,i){return '<span><i style="background:'+colors[i]+'"></i>'+l+'</span>';}).join('')+'</div>';}
+  function who_(g){return '<div class="who">'+esc(g.label)+' <span class="muted">(n = '+g.rows.length+')</span></div>';}
+  function seg(p,colors,labelled){return p.map(function(v,i){if(!v)return '';var dark=colors[i]==='#CA3632'||colors[i]==='#1d4289';return '<i style="flex:'+v+' 1 0;background:'+colors[i]+';color:'+(dark?'#fff':'#23262B')+'">'+(labelled&&v>=6?v+'%':'')+'</i>';}).join('');}
+  /* first item carries the section heading so a heading is never left alone at the bottom */
+  function emit(items,lead,again){items.forEach(function(h,i){out.push(i===0?{html:lead+h}:{html:h,alone:again+h,tight:true});});}
+  var tradeKey=key(TRADE,['Strongly left','Somewhat left','Somewhat right','Strongly right']);
+  emit(TQ.map(function(q){
+    return '<div class="muted qp">'+esc(q[1])+'</div><div class="ends"><b>'+esc(q[2])+'</b><b>'+esc(q[3])+'</b></div>'+groups.map(function(g){
+      var c=tqCounts(g.rows,q[0]),p=shares(c),none=!sum(c);
+      return '<div class="grow">'+who_(g)+'<b class="pct l">'+(none?'–':(p[0]+p[1])+'%')+'</b><div class="sbar">'+seg(p,TRADE)+'</div><b class="pct">'+(none?'–':(p[2]+p[3])+'%')+'</b></div>';
+    }).join('');
+  }),title+intro+tradeKey,title+tradeKey);
+  var bhead='<h3>Budget choices</h3>'+note('Each bar adds to 100% of the people who chose a level.');
+  emit(CATS.map(function(cat){
+    return '<div class="cat">'+esc(cat[1])+'</div><div class="levels">'+cat[2].map(function(t,i){return '<div><i style="background:'+COST[i]+'"></i><span><b>$'+t[0]+'</b> '+esc(t[1])+'</span></div>';}).join('')+'</div>'+groups.map(function(g){
+      var c=budCounts(g.rows,cat[0]);
+      return '<div class="grow">'+who_(g)+(sum(c)?'<div class="sbar tall">'+seg(shares(c),COST,true)+'</div>':'<div class="sbar tall"></div>')+'</div>';
+    }).join('');
+  }),bhead,title+bhead);
 }
 /* stack blocks down the page, starting a new page only when the next one will not fit */
 function packBlocks(blocks){
   var box=document.createElement('section'),out=[];box.className='page';$('#pages').appendChild(box);
   function flush(){if(box.childNodes.length){out.push(box.innerHTML);box.innerHTML='';}}
-  function add(html){var d=document.createElement('div');d.className='block';d.innerHTML=html;box.appendChild(d);return d;}
+  function add(html,tight){var d=document.createElement('div');d.className='block'+(tight?' tight':'');d.innerHTML=html;box.appendChild(d);return d;}
   blocks.forEach(function(b){
-    var first=!box.childNodes.length,d=add(first&&b.alone?b.alone:b.html);
+    var first=!box.childNodes.length,d=add(first&&b.alone?b.alone:b.html,!first&&b.tight);
     if(!first&&d.offsetTop+d.offsetHeight>995){box.removeChild(d);flush();add(b.alone||b.html);}
   });
   flush();$('#pages').removeChild(box);return out;
