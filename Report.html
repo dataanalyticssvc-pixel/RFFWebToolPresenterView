@@ -100,7 +100,6 @@ button[aria-pressed=true]{background:#23262B;border-color:#23262B;color:#fff}
     <div class="flex" id="sections"></div>
     <div class="flex" style="margin-top:12px">
       <label><input type="checkbox" id="rushed" checked>Exclude responses flagged as rushed</label>
-      <label class="f">Hide groups smaller than<input type="number" id="min" value="10" min="1" max="50"></label>
     </div>
     <div class="flex" id="periods" hidden style="margin-top:12px">
       <label class="f">Earlier from<input type="date" id="p1a"></label><label class="f">to<input type="date" id="p1b"></label>
@@ -244,7 +243,6 @@ function lean(c){return [c[0]+c[1],c[2]+c[3]];}
 function budCounts(rows,cat){return [1,2,3].map(function(l){return rows.filter(function(r){return r['pick_'+cat]===cat+l;}).length;});}
 
 /* ---------- filters ---------- */
-function minN(){return Math.max(1,parseInt($('#min').value,10)||10);}
 function on(k){var e=$('#sec-'+k);return e&&e.checked;}
 function baseRows(){
   var s=$('#session').value,roles=$$('#roles input:checked').map(function(i){return i.value;}),all=roles.length===ROLES.length,x=$('#rushed').checked,skipped=[];
@@ -302,7 +300,7 @@ function tradePage(){
   var h='<h2>What should guide our decisions?</h2><div class="key">'+[['a1','Strongly A'],['a2','Somewhat A'],['b2','Somewhat B'],['b1','Strongly B']].map(function(k){return '<span><i class="'+k[0]+'"></i>'+k[1]+'</span>';}).join('')+'</div>';
   tradeStats(CTX.rows).forEach(function(s,i){
     var q=TQ[i],p=shares(s.c),few=s.n<CTX.min,extra='';
-    if(few)extra='Fewer than '+CTX.min+' answers';
+    if(few)extra='No answers';
     else{
       var bits=[];
       if(on('labels')){var w=wilson(s.a,s.n);bits.push(s.q>=.05?'No clear lean':'Clear lean to '+(s.a>s.n/2?'A':'B'));bits.push('A is likely '+Math.round(100*w[0])+' to '+Math.round(100*w[1])+'%');}
@@ -328,8 +326,8 @@ function budgetPage(){
 }
 function roleGroups(){return ROLES.map(function(x){return {label:x[2],rows:CTX.rows.filter(function(r){return r.role===x[0];})};}).filter(function(g){return g.rows.length>=CTX.min;});}
 function groupsPage(){
-  var g=roleGroups(),h='<h2>Where groups agree and differ</h2>'+note('Percent leaning toward option A (strongly or somewhat). Roles with fewer than '+CTX.min+' responses are left out.');
-  if(!g.length)return h+'<p>No role has enough responses in this selection.</p>';
+  var g=roleGroups(),h='<h2>Where groups agree and differ</h2>'+note('Percent leaning toward option A (strongly or somewhat).');
+  if(!g.length)return h+'<p>No roles in this selection.</p>';
   var all=[{label:'All',rows:CTX.rows}].concat(g);
   h+=table(['Option A'].concat(all.map(function(x){return x.label+'<br>'+x.rows.length;})),TQ.map(function(q){
     return tr([esc(q[2])].concat(all.map(function(x){var c=tqCounts(x.rows,q[0]),n=sum(c);return n<CTX.min?'–':pc(c[0]+c[1],n)+'%';})));
@@ -341,12 +339,11 @@ function splitPages(sp,out){
   var def=BY[sp.by],base=CTX.rows.filter(function(r){return sp.within==='all'||r.role===sp.within;});
   var who=sp.within==='all'?'Everyone':ROLES.filter(function(x){return x[0]===sp.within;})[0][2];
   var groups=def.groups.map(function(g){return {label:g[1],rows:base.filter(function(r){return def.of(r).indexOf(g[0])>-1;})};});
-  var dropped=groups.filter(function(g){return g.rows.length&&g.rows.length<CTX.min;}).map(function(g){return g.label;});
   groups=groups.filter(function(g){return g.rows.length>=CTX.min;}).slice(0,6);
   var title='<h2>'+esc(who)+': '+esc(def.label.toLowerCase())+'</h2>';
   var answered=base.filter(function(r){return def.of(r).filter(Boolean).length;}).length;
-  var intro=note(answered+' of '+base.length+' answered.'+(dropped.length?' Left out for having fewer than '+CTX.min+': '+esc(dropped.join(', '))+'.':'')+(def.overlap?' People can be in more than one group, so no tests are run.':''));
-  if(groups.length<2){out.push(title+intro+'<p>There are not two groups with at least '+CTX.min+' responses, so there is nothing to compare yet.</p>');return;}
+  var intro=note(answered+' of '+base.length+' answered.'+(def.overlap?' People can be in more than one group, so no tests are run.':''));
+  if(groups.length<2){out.push(title+intro+'<p>This selection has only one group, so there is nothing to compare.</p>');return;}
   var head=groups.map(function(g){return esc(g.label)+'<br>n = '+g.rows.length;}),two=groups.length===2,test=!def.overlap;
   var tq=TQ.map(function(q){
     var c=groups.map(function(g){return lean(tqCounts(g.rows,q[0]));}),ok=c.every(function(x){return sum(x)>=CTX.min;}),p=null;
@@ -381,11 +378,12 @@ function changePage(){
 function fp(q){return q==null?'–':q<.001?'&lt;.001':q.toFixed(3).replace(/^0/,'');}
 function appxPage(){
   var g=roleGroups(),bin=tradeStats(CTX.rows);
-  var kw=TQ.map(function(q){return g.length>1?kruskal(g.map(function(x){return tqCounts(x.rows,q[0]);}).filter(function(c){return sum(c)>0;})):null;});
+  var kg=TQ.map(function(q){return g.filter(function(x){return sum(tqCounts(x.rows,q[0]))>0;});});
+  var kw=TQ.map(function(q,i){return kg[i].length>1?kruskal(kg[i].map(function(x){return tqCounts(x.rows,q[0]);})):null;});
   var kq=bh(kw.map(function(k){return k&&k.p;}));
   var h='<h2>Technical appendix</h2><h3>Trade-offs</h3>'+table(['Option A','50/50 test p','Role groups p','ε²','Roles that differ (Dunn)'],TQ.map(function(q,i){
     var pairs='None',k=kw[i];
-    if(k&&kq[i]<.05){var dq=bh(k.pairs.map(function(p){return p.p;}));var f=k.pairs.filter(function(p,j){return dq[j]<.05;}).map(function(p){return g[p.a].label+' and '+g[p.b].label;});if(f.length)pairs=f.join('; ');}
+    if(k&&kq[i]<.05){var dq=bh(k.pairs.map(function(p){return p.p;}));var f=k.pairs.filter(function(p,j){return dq[j]<.05;}).map(function(p){return kg[i][p.a].label+' and '+kg[i][p.b].label;});if(f.length)pairs=f.join('; ');}
     return tr([esc(q[2]),fp(bin[i].n<CTX.min?null:bin[i].q),fp(kq[i]),k?k.eps.toFixed(3):'–','<span style="font-size:9.5px">'+pairs+'</span>']);
   }).join(''));
   var bt=CATS.map(function(c){return g.length>1?chiTest(g.map(function(x){return budCounts(x.rows,c[0]);})):null;}),bq=bh(bt.map(function(t){return t&&t.p;}));
@@ -412,7 +410,7 @@ function render(){
   var b=baseRows(),from=$('#from').value,to=$('#to').value,rows=between(b.rows,from,to);
   var days=rows.map(function(r){return dayOf(r.submitted_at);}).sort();
   var range=rows.length?'Responses from '+nice(from||days[0],true)+' to '+nice(to||days[days.length-1],true):'No responses in this range';
-  CTX={rows:rows,n:rows.length,base:b.rows,skipped:between(b.skipped,from,to).length,min:minN(),range:range,name:$('#name').value.trim()||'Stakeholder Report',oldWording:days.length>0&&days[0]<WORDING_DATE};
+  CTX={rows:rows,n:rows.length,base:b.rows,skipped:between(b.skipped,from,to).length,min:1,range:range,name:$('#name').value.trim()||'Stakeholder Report',oldWording:days.length>0&&days[0]<WORDING_DATE};
   document.title=CTX.name;
   $('#periods').hidden=!on('change');
   var warn='';
