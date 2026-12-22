@@ -43,7 +43,9 @@ button[aria-pressed=true]{background:#23262B;border-color:#23262B;color:#fff}
 .a1{background:#1d4289}.a2{background:#a9b6d2}.b2{background:#d4e2bf}.b1{background:#a9c47f}
 .key{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
 .key i{display:inline-block;width:14px;height:10px;margin-right:6px}
-.foot{position:absolute;left:48px;right:48px;bottom:22px;border-top:1px solid #DADDE2;padding-top:6px;display:flex;justify-content:space-between;color:#5B616B}
+.foot{position:absolute;left:48px;right:48px;bottom:22px;border-top:1px solid #DADDE2;padding-top:6px;display:flex;justify-content:space-between;align-items:center;gap:16px;color:#5B616B}
+.foot .by{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.foot .meta{text-align:right}
 .cm{border-bottom:1px solid #DADDE2;padding:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 @page{size:letter;margin:0}
 @media print{
@@ -427,7 +429,7 @@ function render(){
     if(on('appx'))pages.push(appxPage());
     if(on('comments'))commentPages(pages);
   }
-  $('#pages').innerHTML=pages.map(function(p,i){return '<section class="page">'+p+'<div class="foot"><span>'+esc(CTX.name)+' · '+CTX.n+' responses</span><span>Page '+(i+1)+'</span></div></section>';}).join('');
+  $('#pages').innerHTML=pages.map(function(p,i){return '<section class="page">'+p+'<div class="foot"><span class="by">Prepared by the Office of Data Analytics &amp; Strategy</span><span class="meta">'+esc(CTX.name)+' · '+CTX.n+' responses · Page '+(i+1)+'</span></div></section>';}).join('');
 }
 function drawSplits(){
   var opt=function(a,v){return a.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>';}).join('');};
