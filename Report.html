@@ -28,6 +28,7 @@ button[aria-pressed=true]{background:#23262B;border-color:#23262B;color:#fff}
 .band h1{margin:6px 0 0;font-size:26px;line-height:1.15}
 .page h2{margin:0 0 6px;font-size:20px}
 .page h3{margin:8px 0 2px;font-size:13px}
+.block+.block{margin-top:22px}
 .page p{margin:4px 0}
 .page table{border-collapse:collapse;width:100%}
 .page th,.page td{padding:3px 4px;border-bottom:1px solid #DADDE2;text-align:center;vertical-align:middle}
@@ -336,33 +337,34 @@ function groupsPage(){
   }).join(''));
   return h;
 }
-function verdict(q){return q==null?'Too few to test':q<.05?'Clear difference':'No clear difference';}
-function splitPages(sp,out){
+function splitBlocks(sp,out){
   var def=BY[sp.by],base=CTX.rows.filter(function(r){return sp.within==='all'||r.role===sp.within;});
   var who=sp.within==='all'?'Everyone':ROLES.filter(function(x){return x[0]===sp.within;})[0][2];
-  var groups=def.groups.map(function(g){return {label:g[1],rows:base.filter(function(r){return def.of(r).indexOf(g[0])>-1;})};});
-  groups=groups.filter(function(g){return g.rows.length>=CTX.min;}).slice(0,6);
+  var groups=def.groups.map(function(g){return {label:g[1],rows:base.filter(function(r){return def.of(r).indexOf(g[0])>-1;})};}).filter(function(g){return g.rows.length>=CTX.min;});
   var title='<h2>'+esc(who)+': '+esc(def.label.toLowerCase())+'</h2>';
   var answered=base.filter(function(r){return def.of(r).filter(Boolean).length;}).length;
-  var intro=note(answered+' of '+base.length+' answered.'+(def.overlap?' People can be in more than one group, so no tests are run.':''));
-  if(groups.length<2){out.push(title+intro+'<p>This selection has only one group, so there is nothing to compare.</p>');return;}
-  var head=groups.map(function(g){return esc(g.label)+'<br>n = '+g.rows.length;}),two=groups.length===2,test=!def.overlap;
-  var tq=TQ.map(function(q){
-    var c=groups.map(function(g){return lean(tqCounts(g.rows,q[0]));}),ok=c.every(function(x){return sum(x)>=CTX.min;}),p=null;
-    if(test&&ok){if(two)p=fisher(c[0][0],c[0][1],c[1][0],c[1][1]);else{var t=chiTest(c);p=t&&t.p;}}
-    return {c:c,p:p};
+  var intro=note(answered+' of '+base.length+' answered.'+(def.overlap?' People can be in more than one group.':''));
+  if(groups.length<2){out.push({html:title+intro+'<p>This selection has only one group, so there is nothing to compare.</p>'});return;}
+  var head=groups.map(function(g){return esc(g.label)+'<br>n = '+g.rows.length;}),two=groups.length===2;
+  var h1='<h3>Leaning toward option A</h3>'+table(['Option A'].concat(head,two?['Gap']:[]),TQ.map(function(q){
+    var v=groups.map(function(g){var c=tqCounts(g.rows,q[0]),n=sum(c);return n<CTX.min?null:pc(c[0]+c[1],n);});
+    return tr([esc(q[2])].concat(v.map(function(x){return x==null?'–':x+'%';}),two?[v[0]==null||v[1]==null?'–':(v[0]-v[1]>0?'+':'')+(v[0]-v[1])]:[]));
+  }).join(''));
+  var h2='<h3>Budget choices: share choosing each of the three levels</h3>'+table(['Category'].concat(head),CATS.map(function(cat){
+    return tr(['<b>'+esc(cat[1])+'</b><br><span class="muted" style="font-size:9.5px">'+cat[2].map(function(t){return '$'+t[0];}).join(' / ')+'</span>'].concat(groups.map(function(g){var c=budCounts(g.rows,cat[0]);return sum(c)<CTX.min?'–':shares(c).map(function(v){return v+'%';}).join(' / ');})));
+  }).join(''));
+  out.push({html:title+intro+h1},{html:h2,alone:title+h2});
+}
+/* stack blocks down the page, starting a new page only when the next one will not fit */
+function packBlocks(blocks){
+  var box=document.createElement('section'),out=[];box.className='page';$('#pages').appendChild(box);
+  function flush(){if(box.childNodes.length){out.push(box.innerHTML);box.innerHTML='';}}
+  function add(html){var d=document.createElement('div');d.className='block';d.innerHTML=html;box.appendChild(d);return d;}
+  blocks.forEach(function(b){
+    var first=!box.childNodes.length,d=add(first&&b.alone?b.alone:b.html);
+    if(!first&&d.offsetTop+d.offsetHeight>995){box.removeChild(d);flush();add(b.alone||b.html);}
   });
-  var qs=bh(tq.map(function(x){return x.p;}));
-  var h1='<h3>Leaning toward option A</h3>'+table(['Option A'].concat(head,two?['Gap']:[],test?['Result']:[]),TQ.map(function(q,i){
-    var v=tq[i].c.map(function(x){return sum(x)<CTX.min?null:pc(x[0],sum(x));});
-    return tr([esc(q[2])].concat(v.map(function(x){return x==null?'–':x+'%';}),two?[v[0]==null||v[1]==null?'–':(v[0]-v[1]>0?'+':'')+(v[0]-v[1])]:[],test?[verdict(qs[i])]:[]));
-  }).join(''));
-  var bud=CATS.map(function(cat){var c=groups.map(function(g){return budCounts(g.rows,cat[0]);}),t=test?chiTest(c):null;return {c:c,p:t&&t.p};});
-  var bq=bh(bud.map(function(x){return x.p;}));
-  var h2='<h3>Budget choices: share choosing each of the three levels</h3>'+table(['Category'].concat(head,test?['Result']:[]),CATS.map(function(cat,i){
-    return tr(['<b>'+esc(cat[1])+'</b><br><span class="muted" style="font-size:9.5px">'+cat[2].map(function(t){return '$'+t[0];}).join(' / ')+'</span>'].concat(bud[i].c.map(function(c){return sum(c)<CTX.min?'–':shares(c).map(function(v){return v+'%';}).join(' / ');}),test?[verdict(bq[i])]:[]));
-  }).join(''));
-  if(groups.length<=3)out.push(title+intro+h1+h2);else{out.push(title+intro+h1);out.push(title+h2);}
+  flush();$('#pages').removeChild(box);return out;
 }
 function changePage(){
   var a=between(CTX.base,$('#p1a').value,$('#p1b').value),b=between(CTX.base,$('#p2a').value,$('#p2b').value);
@@ -390,7 +392,7 @@ function appxPage(){
   }).join(''));
   var bt=CATS.map(function(c){return g.length>1?chiTest(g.map(function(x){return budCounts(x.rows,c[0]);})):null;}),bq=bh(bt.map(function(t){return t&&t.p;}));
   h+='<h3>Budget choices by role</h3>'+table(['Category','Chi-square (df)','p',"Cramér's V"],CATS.map(function(c,i){var t=bt[i];return tr([esc(c[1]),t?t.x.toFixed(1)+' ('+t.df+')'+(t.sim?' *':''):'–',fp(bq[i]),t?t.v.toFixed(2):'–']);}).join(''));
-  h+='<h3>Methods</h3><p>Intervals are 95% Wilson intervals. The 50/50 test is an exact binomial test. Role differences on trade-offs use Kruskal-Wallis on the four response levels, then Dunn’s test. Budget choices use chi-square; * marks small expected counts, where p comes from 4,000 random shuffles. Two-group splits and period changes use Fisher’s exact test. p-values are Benjamini-Hochberg adjusted within each table; below .05 counts as clear. Intervals are not adjusted.</p>';
+  h+='<h3>Methods</h3><p>Intervals are 95% Wilson intervals. The 50/50 test is an exact binomial test. Role differences on trade-offs use Kruskal-Wallis on the four response levels, then Dunn’s test. Budget choices use chi-square; * marks small expected counts, where p comes from 4,000 random shuffles. Period changes use Fisher’s exact test. Subgroup comparisons are descriptive and are not tested. p-values are Benjamini-Hochberg adjusted within each table; below .05 counts as clear. Intervals are not adjusted.</p>';
   h+=note('Responses are self-selected, so these statistics do not make the results representative of the district. Budget categories share a $100 cap and are not independent.'+(CTX.oldWording?' This selection includes responses from before trade-off wording changed on '+nice(WORDING_DATE,true)+'.':'')+($('#rushed').checked?' '+CTX.skipped+' rushed responses were excluded.':''));
   return h;
 }
@@ -423,8 +425,10 @@ function render(){
     pages.push(demoPage());
     if(on('trade'))pages.push(tradePage());
     if(on('budget'))pages.push(budgetPage());
-    if(on('groups'))pages.push(groupsPage());
-    if(on('split'))splits.forEach(function(s){splitPages(s,pages);});
+    var blocks=[];
+    if(on('groups'))blocks.push({html:groupsPage()});
+    if(on('split'))splits.forEach(function(s){splitBlocks(s,blocks);});
+    pages=pages.concat(packBlocks(blocks));
     if(on('change'))pages.push(changePage());
     if(on('appx'))pages.push(appxPage());
     if(on('comments'))commentPages(pages);
