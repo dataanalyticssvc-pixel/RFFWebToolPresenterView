@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>RFF Stakeholder Report</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Verdana,Geneva,sans-serif;color:#23262B;background:#fff;font-size:15px;line-height:1.45}
+.top{background:#CA3632;color:#fff;padding:18px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px}
+.card{border:1px solid #DADDE2;border-radius:14px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:19px}
+.flex{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end}
+label{display:inline-flex;gap:8px;align-items:center;min-height:36px}
+label.f{flex-direction:column;align-items:flex-start;gap:4px;font-weight:700}
+input[type=text],input[type=password],input[type=date],input[type=number],select{min-height:44px;border:2px solid #DADDE2;border-radius:10px;padding:0 12px;font:15px Verdana;background:#fff}
+button{min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid #DADDE2;background:#fff;font:700 14px Verdana;cursor:pointer;color:#23262B}
+button.main{background:#23262B;border-color:#23262B;color:#fff}
+button[aria-pressed=true]{background:#23262B;border-color:#23262B;color:#fff}
+.muted{color:#5B616B}
+.warn{border:2px solid #CA3632;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+[hidden]{display:none!important}
+#pages{overflow-x:auto;padding:0 8px 40px}
+.page{width:816px;height:1056px;margin:0 auto 24px;padding:40px 48px;position:relative;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #DADDE2;font-size:11px;line-height:1.3}
+.band{background:#CA3632;color:#fff;margin:-40px -48px 12px;padding:18px 48px}
+.band h1{margin:6px 0 0;font-size:26px;line-height:1.15}
+.page h2{margin:0 0 6px;font-size:20px}
+.page h3{margin:8px 0 2px;font-size:13px}
+.page p{margin:4px 0}
+.page table{border-collapse:collapse;width:100%}
+.page th,.page td{padding:3px 4px;border-bottom:1px solid #DADDE2;text-align:center;vertical-align:middle}
+.page th:first-child,.page td:first-child{text-align:left}
+.track{height:9px;border-radius:5px;background:#EEF0F2}
+.track i{display:block;height:9px;border-radius:5px;background:#8A9099}
+.track i.r{background:#CA3632}
+.tq{margin-top:11px;font-size:12px}
+.tq .names{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tq .names div+div{text-align:right}
+.bar{display:flex;height:18px;border-radius:5px;overflow:hidden;background:#EEF0F2}
+.bar i{display:block;height:18px}
+.a1{background:#1d4289}.a2{background:#a9b6d2}.b2{background:#d4e2bf}.b1{background:#a9c47f}
+.key{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.key i{display:inline-block;width:14px;height:10px;margin-right:6px}
+.foot{position:absolute;left:48px;right:48px;bottom:22px;border-top:1px solid #DADDE2;padding-top:6px;display:flex;justify-content:space-between;color:#5B616B}
+.cm{border-bottom:1px solid #DADDE2;padding:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+@page{size:letter;margin:0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .noprint{display:none!important}
+  #pages{padding:0;overflow:visible}
+  .page{margin:0;box-shadow:none;break-after:page;height:1055px}
+  .page:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="top noprint"><span>Right for the Future in SDoL</span><span style="font-size:13px">Staff only · Stakeholder Report</span></div>
+
+<div class="wrap noprint" id="gate">
+  <div class="card">
+    <h2>Enter the passcode</h2>
+    <form id="login" class="flex">
+      <input type="password" id="pass" autocomplete="current-password" aria-label="Passcode">
+      <button class="main" type="submit">Open</button>
+    </form>
+    <p id="gate-msg" role="alert"></p>
+  </div>
+  <div class="card">
+    <h2>Or load a CSV</h2>
+    <p class="muted">Download the Responses tab as CSV. The file is read in your browser and is not uploaded anywhere.</p>
+    <input type="file" id="file" accept=".csv">
+  </div>
+</div>
+
+<div class="wrap noprint" id="builder" hidden>
+  <div class="card">
+    <label class="f">Report name<input type="text" id="name" maxlength="60" placeholder="Stakeholder Report" style="width:min(100%,460px)"></label>
+  </div>
+  <div class="card">
+    <h2>1. Timeframe</h2>
+    <div class="flex">
+      <button type="button" data-preset="all" aria-pressed="true">All responses</button>
+      <button type="button" data-preset="7" aria-pressed="false">Last 7 days</button>
+      <button type="button" data-preset="30" aria-pressed="false">Last 30 days</button>
+      <label class="f">From<input type="date" id="from"></label>
+      <label class="f">To<input type="date" id="to"></label>
+      <label class="f">Session (Notes column)<select id="session"></select></label>
+    </div>
+  </div>
+  <div class="card"><h2>2. Who to include</h2><div class="flex" id="roles"></div></div>
+  <div class="card">
+    <h2>3. Compare subgroups</h2>
+    <div id="splits"></div>
+    <button type="button" id="add-split">Add a comparison</button>
+  </div>
+  <div class="card">
+    <h2>4. Report sections</h2>
+    <div class="flex" id="sections"></div>
+    <div class="flex" style="margin-top:12px">
+      <label><input type="checkbox" id="rushed" checked>Exclude responses flagged as rushed</label>
+      <label class="f">Hide groups smaller than<input type="number" id="min" value="10" min="1" max="50"></label>
+    </div>
+    <div class="flex" id="periods" hidden style="margin-top:12px">
+      <label class="f">Earlier from<input type="date" id="p1a"></label><label class="f">to<input type="date" id="p1b"></label>
+      <label class="f">Later from<input type="date" id="p2a"></label><label class="f">to<input type="date" id="p2b"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div id="summary" aria-live="polite"></div>
+    <div class="flex">
+      <button class="main" type="button" id="print">Print / Save as PDF</button>
+      <button type="button" id="csv">Download CSV for this range</button>
+      <button type="button" id="refresh">Refresh data</button>
+    </div>
+    <p class="muted">In the print window choose Save as PDF, Letter, margins None.</p>
+  </div>
+</div>
+<div id="pages"></div>
+
+<script>
+/* Paste your RFF Report API /exec URL between the quotes. */
+var REPORT_URL = "";
+var TQ=[["utilization", "When deciding how big our schools should be…", "Smaller schools", "Larger schools"], ["taxes", "When thinking about financing district operations, prioritize…", "Lower taxes", "Higher taxes"], ["instruction_type", "Future instruction should take place…", "Specialized schools and programs", "Comprehensive schools that offer everything"], ["class_sizes", "When deciding how many students are in each class…", "Small classes", "Larger classes"], ["design_consistency", "When it comes to how school buildings look and what they offer…", "Keep schools similar to each other", "Schools adapt programs and supports to meet community needs"], ["instruction_model", "Future instruction should take place…", "A mix of in-person and online learning", "In-person learning"], ["classroom_design", "When considering how classrooms are designed…", "Traditional learning environments", "Flexible learning environments"], ["community_belonging", "When considering community belonging…", "Schools designed for community connection", "Secure & controlled schools"], ["investment", "Schools should prioritize investments in…", "Classrooms and learning programs", "Student well-being and support"]];
+var CATS=[["cls", "Class size", [[20, "Class sizes at the state guideline"], [32, "Small class sizes"], [45, "Very small class sizes"]]], ["size", "School size and neighborhood access", [[10, "Fewer, larger schools"], [20, "A mix of school sizes"], [35, "Small schools close to home"]]], ["prog", "Program variety", [[5, "Comprehensive schools only"], [10, "A few specialized programs in some schools"], [15, "Specialized schools across the district"]]], ["tech", "Learning model and technology", [[3, "Shared devices, mostly in-person"], [5, "A device for every student"], [8, "A device for every student plus hybrid and online options"]]], ["bld", "Building condition", [[12, "Urgent repairs only and no school renovations"], [25, "Limited school renovations and upgrades"], [42, "Full modernization with flexible classrooms"]]], ["safe", "Safety and welcome", [[3, "Current security"], [5, "Upgraded entrances and cameras"], [8, "Upgraded security plus open, community-use spaces"]]], ["supp", "Student supports", [[5, "Required supports only"], [10, "Some academic and emotional supports"], [18, "Significant academic and emotional supports"]]]];
+
+/* ---------- statistics ---------- */
+var LF=[0];
+function lf(n){ for(var i=LF.length;i<=n;i++) LF[i]=LF[i-1]+Math.log(i); return LF[n]; }
+function wilson(k,n){
+  if(!n) return [0,0];
+  var z=1.959964,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+  return [Math.max(0,c-h),Math.min(1,c+h)];
+}
+/* exact two-sided test against 50/50 */
+function binom50(k,n){
+  var m=Math.min(k,n-k),s=0; if(!n) return 1;
+  for(var i=0;i<=m;i++) s+=Math.exp(lf(n)-lf(i)-lf(n-i)-n*Math.LN2);
+  return Math.min(1,2*s);
+}
+function fisher(a,b,c,d){
+  var r=a+b,s=c+d,col=a+c,n=r+s;
+  function pr(x){ return Math.exp(lf(r)+lf(s)+lf(col)+lf(n-col)-lf(n)-lf(x)-lf(r-x)-lf(col-x)-lf(s-col+x)); }
+  var obs=pr(a),p=0;
+  for(var x=Math.max(0,col-s);x<=Math.min(r,col);x++){ var q=pr(x); if(q<=obs*(1+1e-7)) p+=q; }
+  return Math.min(1,p);
+}
+function gammln(x){
+  var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.001208650973866179,-0.000005395239384953];
+  var y=x,t=x+5.5,s=1.000000000190015; t-=(x+0.5)*Math.log(t);
+  for(var j=0;j<6;j++) s+=c[j]/++y;
+  return -t+Math.log(2.5066282746310005*s/x);
+}
+/* upper tail of chi-square */
+function chiP(x,df){
+  var a=df/2,z=x/2,i;
+  if(x<=0) return 1;
+  if(z<a+1){ var ap=a,d=1/a,sum=d; for(i=0;i<500;i++){ d*=z/++ap; sum+=d; if(Math.abs(d)<Math.abs(sum)*1e-14) break; } return 1-sum*Math.exp(-z+a*Math.log(z)-gammln(a)); }
+  var b=z+1-a,C=1e300,D=1/b,h=D;
+  for(i=1;i<500;i++){ var an=-i*(i-a); b+=2; D=an*D+b; if(Math.abs(D)<1e-300) D=1e-300; C=b+an/C; if(Math.abs(C)<1e-300) C=1e-300; D=1/D; var del=D*C; h*=del; if(Math.abs(del-1)<1e-14) break; }
+  return Math.exp(-z+a*Math.log(z)-gammln(a))*h;
+}
+/* table = one array of counts per group. Uses a shuffle test when expected counts are small. */
+function chiTest(table){
+  var rows=table.filter(function(r){return sum(r)>0;});
+  if(rows.length<2) return null;
+  var cols=rows[0].map(function(_,j){return rows.reduce(function(a,r){return a+r[j];},0);});
+  var use=cols.map(function(c,j){return c>0?j:-1;}).filter(function(j){return j>=0;});
+  if(use.length<2) return null;
+  var n=sum(cols),sizes=rows.map(sum),low=false;
+  function stat(t){ var x=0; t.forEach(function(r,i){ use.forEach(function(j){ var e=sizes[i]*cols[j]/n; if(e<5) low=true; x+=(r[j]-e)*(r[j]-e)/e; }); }); return x; }
+  var x=stat(rows),df=(rows.length-1)*(use.length-1),p=chiP(x,df),sim=false;
+  if(low){
+    sim=true; var pool=[]; use.forEach(function(j){ for(var k=0;k<cols[j];k++) pool.push(j); });
+    var seed=12345,hits=0,B=4000;
+    var rnd=function(){ seed=(seed*16807)%2147483647; return seed/2147483647; };
+    for(var b=0;b<B;b++){
+      for(var i=pool.length-1;i>0;i--){ var k=Math.floor(rnd()*(i+1)),t=pool[i]; pool[i]=pool[k]; pool[k]=t; }
+      var at=0,tab=sizes.map(function(s){ var r=cols.map(function(){return 0;}); for(var q=0;q<s;q++) r[pool[at++]]++; return r; });
+      if(stat(tab)>=x-1e-9) hits++;
+    }
+    p=(hits+1)/(B+1);
+  }
+  return {x:x,df:df,p:p,v:Math.sqrt(x/(n*Math.min(rows.length-1,use.length-1))),sim:sim};
+}
+function sum(a){ return a.reduce(function(s,v){return s+v;},0); }
+/* Kruskal-Wallis on ordered counts, with Dunn pairwise tests */
+function kruskal(table){
+  var sizes=table.map(sum),n=sum(sizes),m=table[0].length,rank=[],tie=0,below=0;
+  for(var j=0;j<m;j++){ var t=table.reduce(function(a,r){return a+r[j];},0); rank[j]=below+(t+1)/2; below+=t; tie+=t*t*t-t; }
+  var means=table.map(function(r,i){ return r.reduce(function(a,c,j){return a+c*rank[j];},0)/sizes[i]; });
+  var H=12/(n*(n+1))*means.reduce(function(a,mn,i){return a+sizes[i]*mn*mn;},0)-3*(n+1);
+  var corr=1-tie/(n*n*n-n); if(corr<=0) return null; H/=corr;
+  var v=n*(n+1)/12-tie/(12*(n-1)),pairs=[];
+  for(var a=0;a<table.length;a++) for(var b=a+1;b<table.length;b++){
+    var z=Math.abs(means[a]-means[b])/Math.sqrt(v*(1/sizes[a]+1/sizes[b]));
+    pairs.push({a:a,b:b,p:chiP(z*z,1)});
+  }
+  return {H:H,p:chiP(H,table.length-1),eps:H/(n-1),pairs:pairs};
+}
+/* Benjamini-Hochberg; nulls pass through */
+function bh(ps){
+  var idx=ps.map(function(p,i){return i;}).filter(function(i){return ps[i]!=null;}).sort(function(a,b){return ps[a]-ps[b];});
+  var out=ps.map(function(){return null;}),min=1,m=idx.length;
+  for(var k=m-1;k>=0;k--){ min=Math.min(min,ps[idx[k]]*m/(k+1)); out[idx[k]]=min; }
+  return out;
+}
+
+/* ---------- app ---------- */
+var ROLES=[['taxpayer','Taxpayer or community member','Taxpayers'],['parent','Parent or guardian','Parents'],['student','Student','Students'],['staff','Staff member','Staff'],['partner','Community partner','Partners']];
+var SCHOOLS=[['elem','Elementary school'],['mid','Middle school'],['high','High school'],['district','The whole district']];
+var RACES=[['white','White'],['black','Black or African American'],['asian','Asian'],['aian','American Indian or Alaskan Native'],['multi','Multi-Racial'],['other','Other'],['pna','Prefer not to answer']];
+var GENDERS=[['female','Female'],['male','Male'],['other','Another gender identity'],['pna','Prefer not to answer']];
+var WORDING_DATE='2026-12-04';
+var SECTIONS=[['demo','Demographics',1],['trade','Priority trade-offs',1],['budget','Build Your Future School choices',1],['groups','Comparison by role',1],['split','Subgroup comparisons',1],['change','Compare two periods',0],['labels','Confidence intervals and clear-difference labels',1],['appx','Technical appendix',1],['comments','Comments appendix (review for names first)',0]];
+var BY={
+  residence:{label:'Inside or outside the district',groups:[['in','Live inside district'],['out','Live outside district']],of:function(r){return /^(nw|ne|sw|se)$/.test(r.quadrant)?['in']:r.quadrant==='out'?['out']:[];}},
+  quadrant:{label:'Quadrant',groups:[['nw','Northwest'],['ne','Northeast'],['sw','Southwest'],['se','Southeast'],['out','Outside district']],of:function(r){return [r.quadrant];}},
+  role:{label:'Role',groups:ROLES.map(function(x){return [x[0],x[2]];}),of:function(r){return [r.role];}},
+  schools:{label:'Schools connected to',overlap:true,groups:SCHOOLS,of:function(r){return list(r.schools);}},
+  race:{label:'Race',groups:RACES,of:function(r){return [r.race_group];}},
+  gender:{label:'Gender',groups:GENDERS,of:function(r){return [r.gender];}}
+};
+var DATA=[],PASS='',splits=[{within:'staff',by:'residence'}],preset='all';
+var $=function(s){return document.querySelector(s);},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function list(v){return String(v||'').split(/[;,|]\s*/).filter(Boolean);}
+var dayFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+function dayOf(v){var d=new Date(v);return isNaN(d)?'':dayFmt.format(d);}
+function nice(d,year){if(!d)return '';var p=d.split('-');return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1]+' '+Number(p[2])+(year?', '+p[0]:'');}
+function pc(k,n){return n?Math.round(100*k/n):0;}
+/* rounded shares that add to 100 */
+function shares(c){var n=sum(c);if(!n)return c.map(function(){return 0;});var raw=c.map(function(v){return 100*v/n;}),out=raw.map(Math.floor),left=100-sum(out);
+  raw.map(function(v,i){return [v-out[i],i];}).sort(function(a,b){return b[0]-a[0];}).slice(0,left).forEach(function(x){out[x[1]]++;});return out;}
+function rushed(r){
+  if(/^(true|yes|1)$/i.test(r.suspect||''))return true;
+  var has=function(k){return r[k]!==undefined&&r[k]!=='';};
+  return (has('seconds')&&+r.seconds<90)||(has('spendSec')&&+r.spendSec<15)||(has('tradeoffSec')&&+r.tradeoffSec/TQ.length<3);
+}
+function tqIndex(r,id){return ['L2','L1','R1','R2'].indexOf(r['tradeoff_'+id]);}
+function tqCounts(rows,id){var c=[0,0,0,0];rows.forEach(function(r){var i=tqIndex(r,id);if(i>-1)c[i]++;});return c;}
+function lean(c){return [c[0]+c[1],c[2]+c[3]];}
+function budCounts(rows,cat){return [1,2,3].map(function(l){return rows.filter(function(r){return r['pick_'+cat]===cat+l;}).length;});}
+
+/* ---------- filters ---------- */
+function minN(){return Math.max(1,parseInt($('#min').value,10)||10);}
+function on(k){var e=$('#sec-'+k);return e&&e.checked;}
+function baseRows(){
+  var s=$('#session').value,roles=$$('#roles input:checked').map(function(i){return i.value;}),all=roles.length===ROLES.length,x=$('#rushed').checked,skipped=[];
+  var rows=DATA.filter(function(r){
+    if(s!=='*'&&(r.Notes||'')!==s)return false;
+    if(!all&&roles.indexOf(r.role)<0)return false;
+    if(x&&rushed(r)){skipped.push(r);return false;}
+    return true;
+  });
+  return {rows:rows,skipped:skipped};
+}
+function between(rows,a,b){return rows.filter(function(r){var d=dayOf(r.submitted_at);return d&&(!a||d>=a)&&(!b||d<=b);});}
+function setPreset(p){
+  preset=p;$$('[data-preset]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.preset===p));});
+  if(p==='all'){$('#from').value='';$('#to').value='';}
+  else if(p){var now=new Date();$('#to').value=dayFmt.format(now);$('#from').value=dayFmt.format(new Date(now-(p-1)*864e5));}
+}
+
+/* ---------- page building blocks ---------- */
+var CTX;
+function table(head,body){return '<table><thead><tr>'+head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'+body+'</tbody></table>';}
+function tr(cells){return '<tr>'+cells.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}
+function note(t){return '<p class="muted">'+t+'</p>';}
+function bars(title,items,field,multi){
+  var n=CTX.n,m=CTX.min,rows=CTX.rows,out='<h3>'+title+'</h3>'+(multi?'<div class="muted">People could choose more than one, so these can add to more than 100%.</div>':'')+'<table><tbody>';
+  var opts=items.concat([['','No answer']]);
+  opts.forEach(function(o){
+    var k=rows.filter(function(r){var v=multi?list(r[field]):[r[field]||''];return o[0]===''?!(r[field]||''):v.indexOf(o[0])>-1;}).length;
+    if(!k)return;
+    var hide=k<m;
+    out+='<tr><td style="width:230px">'+esc(o[1])+'</td><td><div class="track"><i class="r" style="width:'+(hide?0:pc(k,n))+'%"></i></div></td><td style="width:110px;text-align:right">'+(hide?'Fewer than '+m:k+' ('+pc(k,n)+'%)')+'</td></tr>';
+  });
+  return out+'</tbody></table>';
+}
+function demoPage(){
+  var h='<div class="band"><div style="font-size:12px;font-weight:700">School District of Lancaster</div><h1>'+esc(CTX.name)+'</h1><div style="font-size:14px;margin-top:4px">Right for the Future Stakeholder Report</div><div style="font-size:12px;margin-top:6px">'+esc(CTX.range)+'</div></div>';
+  if(!on('demo'))return h+'<h2>'+CTX.n+' responses</h2>';
+  h+='<h2>Who responded · '+CTX.n+' responses</h2>'+note('Answers from the first page of the survey. All questions except role are optional.');
+  h+=bars('Role',ROLES,'role');
+  var cols=[['nw','NW'],['ne','NE'],['sw','SW'],['se','SE'],['out','Outside'],['','Not sure or blank']],m=CTX.min;
+  var body=ROLES.map(function(x){
+    var rs=CTX.rows.filter(function(r){return r.role===x[0];});if(!rs.length)return '';
+    return tr([x[2]].concat(cols.map(function(c){var k=rs.filter(function(r){var q=r.quadrant||'';return c[0]?q===c[0]:(q===''||q==='unsure');}).length;return k===0?'0':k<m?'&lt;'+m:k;})));
+  }).join('');
+  h+='<h3>Where respondents live</h3>'+table(['Role'].concat(cols.map(function(c){return c[1];})),body)+'<div class="muted">The survey has not asked every role this question, so some show as blank.</div>';
+  h+=bars('Schools connected to',SCHOOLS,'schools',true)+bars('Race',RACES,'race_group')+bars('Gender',GENDERS,'gender');
+  return h;
+}
+function tradeStats(rows){
+  var s=TQ.map(function(q){var c=tqCounts(rows,q[0]),l=lean(c),n=sum(c);return {c:c,n:n,a:l[0],p:n?binom50(l[0],n):null};});
+  bh(s.map(function(x){return x.p;})).forEach(function(v,i){s[i].q=v;});
+  return s;
+}
+function tradePage(){
+  var h='<h2>What should guide our decisions?</h2><div class="key">'+[['a1','Strongly A'],['a2','Somewhat A'],['b2','Somewhat B'],['b1','Strongly B']].map(function(k){return '<span><i class="'+k[0]+'"></i>'+k[1]+'</span>';}).join('')+'</div>';
+  tradeStats(CTX.rows).forEach(function(s,i){
+    var q=TQ[i],p=shares(s.c),few=s.n<CTX.min,extra='';
+    if(few)extra='Fewer than '+CTX.min+' answers';
+    else{
+      var bits=[];
+      if(on('labels')){var w=wilson(s.a,s.n);bits.push(s.q>=.05?'No clear lean':'Clear lean to '+(s.a>s.n/2?'A':'B'));bits.push('A is likely '+Math.round(100*w[0])+' to '+Math.round(100*w[1])+'%');}
+      if(s.n!==CTX.n)bits.push(s.n+' answers');
+      extra=bits.join(' · ');
+    }
+    h+='<div class="tq"><b>'+esc(q[1])+'</b><div class="names"><div><b>'+(few?'':(p[0]+p[1])+'% ')+'</b>A: '+esc(q[2])+'</div><div>B: '+esc(q[3])+' <b>'+(few?'':(p[2]+p[3])+'%')+'</b></div></div><div class="muted" style="font-size:10.5px">'+extra+'</div><div class="bar">'+(few?'':['a1','a2','b2','b1'].map(function(c,j){return '<i class="'+c+'" style="width:'+p[j]+'%"></i>';}).join(''))+'</div></div>';
+  });
+  return h;
+}
+function budgetPage(){
+  var h='<h2>How people spent their $100</h2>'+note('Share of responses choosing each level. The most chosen level is in red.'+(on('labels')?' The small range is the 95% confidence interval.':''));
+  CATS.forEach(function(cat){
+    var c=budCounts(CTX.rows,cat[0]),n=sum(c),p=shares(c),top=Math.max.apply(null,c);
+    h+='<h3>'+esc(cat[1])+'</h3><table><tbody>';
+    cat[2].forEach(function(t,j){
+      var w=wilson(c[j],n),few=n<CTX.min;
+      h+='<tr><td style="width:40px">$'+t[0]+'</td><td style="width:320px;text-align:left">'+esc(t[1])+'</td><td><div class="track"><i class="'+(c[j]===top&&!few?'r':'')+'" style="width:'+(few?0:p[j])+'%"></i></div></td><td style="width:40px;text-align:right"><b>'+(few?'–':p[j]+'%')+'</b></td>'+(on('labels')?'<td style="width:80px;text-align:right" class="muted">'+(few?'':Math.round(100*w[0])+' to '+Math.round(100*w[1])+'%')+'</td>':'')+'</tr>';
+    });
+    h+='</tbody></table>';
+  });
+  return h;
+}
+function roleGroups(){return ROLES.map(function(x){return {label:x[2],rows:CTX.rows.filter(function(r){return r.role===x[0];})};}).filter(function(g){return g.rows.length>=CTX.min;});}
+function groupsPage(){
+  var g=roleGroups(),h='<h2>Where groups agree and differ</h2>'+note('Percent leaning toward option A (strongly or somewhat). Roles with fewer than '+CTX.min+' responses are left out.');
+  if(!g.length)return h+'<p>No role has enough responses in this selection.</p>';
+  var all=[{label:'All',rows:CTX.rows}].concat(g);
+  h+=table(['Option A'].concat(all.map(function(x){return x.label+'<br>'+x.rows.length;})),TQ.map(function(q){
+    return tr([esc(q[2])].concat(all.map(function(x){var c=tqCounts(x.rows,q[0]),n=sum(c);return n<CTX.min?'–':pc(c[0]+c[1],n)+'%';})));
+  }).join(''));
+  return h;
+}
+function verdict(q){return q==null?'Too few to test':q<.05?'Clear difference':'No clear difference';}
+function splitPages(sp,out){
+  var def=BY[sp.by],base=CTX.rows.filter(function(r){return sp.within==='all'||r.role===sp.within;});
+  var who=sp.within==='all'?'Everyone':ROLES.filter(function(x){return x[0]===sp.within;})[0][2];
+  var groups=def.groups.map(function(g){return {label:g[1],rows:base.filter(function(r){return def.of(r).indexOf(g[0])>-1;})};});
+  var dropped=groups.filter(function(g){return g.rows.length&&g.rows.length<CTX.min;}).map(function(g){return g.label;});
+  groups=groups.filter(function(g){return g.rows.length>=CTX.min;}).slice(0,6);
+  var title='<h2>'+esc(who)+': '+esc(def.label.toLowerCase())+'</h2>';
+  var answered=base.filter(function(r){return def.of(r).filter(Boolean).length;}).length;
+  var intro=note(answered+' of '+base.length+' answered.'+(dropped.length?' Left out for having fewer than '+CTX.min+': '+esc(dropped.join(', '))+'.':'')+(def.overlap?' People can be in more than one group, so no tests are run.':''));
+  if(groups.length<2){out.push(title+intro+'<p>There are not two groups with at least '+CTX.min+' responses, so there is nothing to compare yet.</p>');return;}
+  var head=groups.map(function(g){return esc(g.label)+'<br>n = '+g.rows.length;}),two=groups.length===2,test=!def.overlap;
+  var tq=TQ.map(function(q){
+    var c=groups.map(function(g){return lean(tqCounts(g.rows,q[0]));}),ok=c.every(function(x){return sum(x)>=CTX.min;}),p=null;
+    if(test&&ok){if(two)p=fisher(c[0][0],c[0][1],c[1][0],c[1][1]);else{var t=chiTest(c);p=t&&t.p;}}
+    return {c:c,p:p};
+  });
+  var qs=bh(tq.map(function(x){return x.p;}));
+  var h1='<h3>Leaning toward option A</h3>'+table(['Option A'].concat(head,two?['Gap']:[],test?['Result']:[]),TQ.map(function(q,i){
+    var v=tq[i].c.map(function(x){return sum(x)<CTX.min?null:pc(x[0],sum(x));});
+    return tr([esc(q[2])].concat(v.map(function(x){return x==null?'–':x+'%';}),two?[v[0]==null||v[1]==null?'–':(v[0]-v[1]>0?'+':'')+(v[0]-v[1])]:[],test?[verdict(qs[i])]:[]));
+  }).join(''));
+  var bud=CATS.map(function(cat){var c=groups.map(function(g){return budCounts(g.rows,cat[0]);}),t=test?chiTest(c):null;return {c:c,p:t&&t.p};});
+  var bq=bh(bud.map(function(x){return x.p;}));
+  var h2='<h3>Budget choices: share choosing each of the three levels</h3>'+table(['Category'].concat(head,test?['Result']:[]),CATS.map(function(cat,i){
+    return tr(['<b>'+esc(cat[1])+'</b><br><span class="muted" style="font-size:9.5px">'+cat[2].map(function(t){return '$'+t[0];}).join(' / ')+'</span>'].concat(bud[i].c.map(function(c){return sum(c)<CTX.min?'–':shares(c).map(function(v){return v+'%';}).join(' / ');}),test?[verdict(bq[i])]:[]));
+  }).join(''));
+  if(groups.length<=3)out.push(title+intro+h1+h2);else{out.push(title+intro+h1);out.push(title+h2);}
+}
+function changePage(){
+  var a=between(CTX.base,$('#p1a').value,$('#p1b').value),b=between(CTX.base,$('#p2a').value,$('#p2b').value);
+  var h='<h2>What changed between periods</h2>';
+  if(!$('#p1b').value||!$('#p2a').value)return h+'<p>Set both periods in the builder.</p>';
+  var st=TQ.map(function(q){var x=lean(tqCounts(a,q[0])),y=lean(tqCounts(b,q[0])),ok=sum(x)>=CTX.min&&sum(y)>=CTX.min;return {x:x,y:y,ok:ok,p:ok?fisher(x[0],x[1],y[0],y[1]):null};});
+  var q=bh(st.map(function(s){return s.p;}));
+  h+=note('Percent leaning toward option A.')+table(['Option A','Earlier<br>'+nice($('#p1a').value)+' to '+nice($('#p1b').value)+'<br>n = '+a.length,'Later<br>'+nice($('#p2a').value)+' to '+nice($('#p2b').value)+'<br>n = '+b.length,'Change (points)','Result'],TQ.map(function(t,i){
+    var s=st[i];if(!s.ok)return tr([esc(t[2]),'–','–','–','Too few to test']);
+    var u=pc(s.x[0],sum(s.x)),v=pc(s.y[0],sum(s.y));
+    return tr([esc(t[2]),u+'%',v+'%',(v>u?'+':'')+(v-u),q[i]<.05?'Clear change':'No clear change']);
+  }).join(''));
+  return h+note('A change can reflect who responded in each period as much as a shift in opinion. Only compare periods that used the same question wording.');
+}
+function fp(q){return q==null?'–':q<.001?'&lt;.001':q.toFixed(3).replace(/^0/,'');}
+function appxPage(){
+  var g=roleGroups(),bin=tradeStats(CTX.rows);
+  var kw=TQ.map(function(q){return g.length>1?kruskal(g.map(function(x){return tqCounts(x.rows,q[0]);}).filter(function(c){return sum(c)>0;})):null;});
+  var kq=bh(kw.map(function(k){return k&&k.p;}));
+  var h='<h2>Technical appendix</h2><h3>Trade-offs</h3>'+table(['Option A','50/50 test p','Role groups p','ε²','Roles that differ (Dunn)'],TQ.map(function(q,i){
+    var pairs='None',k=kw[i];
+    if(k&&kq[i]<.05){var dq=bh(k.pairs.map(function(p){return p.p;}));var f=k.pairs.filter(function(p,j){return dq[j]<.05;}).map(function(p){return g[p.a].label+' and '+g[p.b].label;});if(f.length)pairs=f.join('; ');}
+    return tr([esc(q[2]),fp(bin[i].n<CTX.min?null:bin[i].q),fp(kq[i]),k?k.eps.toFixed(3):'–','<span style="font-size:9.5px">'+pairs+'</span>']);
+  }).join(''));
+  var bt=CATS.map(function(c){return g.length>1?chiTest(g.map(function(x){return budCounts(x.rows,c[0]);})):null;}),bq=bh(bt.map(function(t){return t&&t.p;}));
+  h+='<h3>Budget choices by role</h3>'+table(['Category','Chi-square (df)','p',"Cramér's V"],CATS.map(function(c,i){var t=bt[i];return tr([esc(c[1]),t?t.x.toFixed(1)+' ('+t.df+')'+(t.sim?' *':''):'–',fp(bq[i]),t?t.v.toFixed(2):'–']);}).join(''));
+  h+='<h3>Methods</h3><p>Intervals are 95% Wilson intervals. The 50/50 test is an exact binomial test. Role differences on trade-offs use Kruskal-Wallis on the four response levels, then Dunn’s test. Budget choices use chi-square; * marks small expected counts, where p comes from 4,000 random shuffles. Two-group splits and period changes use Fisher’s exact test. p-values are Benjamini-Hochberg adjusted within each table; below .05 counts as clear. Intervals are not adjusted.</p>';
+  h+=note('Responses are self-selected, so these statistics do not make the results representative of the district. Budget categories share a $100 cap and are not independent.'+(CTX.oldWording?' This selection includes responses from before trade-off wording changed on '+nice(WORDING_DATE,true)+'.':'')+($('#rushed').checked?' '+CTX.skipped+' rushed responses were excluded.':''));
+  return h;
+}
+function commentPages(out){
+  var list_=CTX.rows.filter(function(r){return (r.comment||'').trim();}),page='',used=0;
+  if(!list_.length){out.push('<h2>Comments</h2><p>No comments in this selection.</p>');return;}
+  list_.forEach(function(r){
+    var t=r.comment.trim().slice(0,1000),lines=t.split('\n').reduce(function(a,l){return a+Math.max(1,Math.ceil(l.length/80));},0),cost=lines*15+34;
+    if(used+cost>880&&page){out.push('<h2>Comments</h2>'+page);page='';used=0;}
+    var role=ROLES.filter(function(x){return x[0]===r.role;})[0];
+    page+='<div class="cm"><div class="muted">'+esc(role?role[2]:r.role)+'</div>'+esc(t)+'</div>';used+=cost;
+  });
+  out.push('<h2>Comments</h2>'+page);
+}
+
+/* ---------- render ---------- */
+function render(){
+  if($('#builder').hidden)return;
+  var b=baseRows(),from=$('#from').value,to=$('#to').value,rows=between(b.rows,from,to);
+  var days=rows.map(function(r){return dayOf(r.submitted_at);}).sort();
+  var range=rows.length?'Responses from '+nice(from||days[0],true)+' to '+nice(to||days[days.length-1],true):'No responses in this range';
+  CTX={rows:rows,n:rows.length,base:b.rows,skipped:between(b.skipped,from,to).length,min:minN(),range:range,name:$('#name').value.trim()||'Stakeholder Report',oldWording:days.length>0&&days[0]<WORDING_DATE};
+  document.title=CTX.name;
+  $('#periods').hidden=!on('change');
+  var warn='';
+  if(CTX.oldWording)warn+='<div class="warn">This range includes responses from before '+nice(WORDING_DATE,true)+'. The wording of the school size, class size and building consistency trade-offs changed then, and the taxes question replaced another. Start on '+nice(WORDING_DATE)+' or later to avoid mixing versions.</div>';
+  $('#summary').innerHTML=warn+'<p><b style="font-size:40px;color:#CA3632">'+CTX.n+'</b> responses · '+esc(range)+($('#rushed').checked?' · '+CTX.skipped+' rushed excluded':'')+'</p>';
+  var pages=[];
+  if(CTX.n){
+    pages.push(demoPage());
+    if(on('trade'))pages.push(tradePage());
+    if(on('budget'))pages.push(budgetPage());
+    if(on('groups'))pages.push(groupsPage());
+    if(on('split'))splits.forEach(function(s){splitPages(s,pages);});
+    if(on('change'))pages.push(changePage());
+    if(on('appx'))pages.push(appxPage());
+    if(on('comments'))commentPages(pages);
+  }
+  $('#pages').innerHTML=pages.map(function(p,i){return '<section class="page">'+p+'<div class="foot"><span>'+esc(CTX.name)+' · '+CTX.n+' responses</span><span>Page '+(i+1)+'</span></div></section>';}).join('');
+}
+function drawSplits(){
+  var opt=function(a,v){return a.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>';}).join('');};
+  $('#splits').innerHTML=splits.map(function(s,i){
+    return '<div class="flex" style="margin-bottom:10px"><label class="f">Within<select data-i="'+i+'" data-k="within">'+opt([['all','Everyone']].concat(ROLES.map(function(r){return [r[0],r[2]];})),s.within)+'</select></label><label class="f">Split by<select data-i="'+i+'" data-k="by">'+opt(Object.keys(BY).map(function(k){return [k,BY[k].label];}),s.by)+'</select></label><button type="button" data-remove="'+i+'">Remove</button></div>';
+  }).join('');
+}
+
+/* ---------- data ---------- */
+function start(rows){
+  DATA=rows.filter(function(r){return r.submitted_at&&r.role;});
+  var cur=$('#session').value,notes=[];
+  DATA.forEach(function(r){var n=r.Notes||'';if(notes.indexOf(n)<0)notes.push(n);});
+  $('#session').innerHTML='<option value="*">All sessions</option>'+notes.sort().map(function(n){return '<option value="'+esc(n)+'">'+esc(n||'(no note)')+'</option>';}).join('');
+  if(cur&&(cur==='*'||notes.indexOf(cur)>-1))$('#session').value=cur;
+  $('#gate').hidden=true;$('#builder').hidden=false;render();
+}
+function load(){
+  if(!REPORT_URL)return Promise.reject(new Error('nourl'));
+  return fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({passcode:PASS,comments:!!on('comments')})})
+    .then(function(r){return r.json();}).then(function(d){if(!d.ok)throw new Error(d.error);start(d.rows);});
+}
+var MSG={nourl:'No report address is set yet. Add REPORT_URL in this file, or load a CSV below.',passcode:'That passcode did not match.',locked:'Too many tries. Wait 15 minutes.',setup:'The script needs a REPORT_PASSCODE of at least 12 characters.',server:'The script could not read the sheet.'};
+function parseCSV(t){
+  var rows=[],row=[],cell='',q=false;t=t.replace(/^\uFEFF/,'');
+  for(var i=0;i<t.length;i++){var c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+    else if(c==='"')q=true;else if(c===','){row.push(cell);cell='';}
+    else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell='';}
+    else if(c!=='\r')cell+=c;}
+  if(cell||row.length){row.push(cell);rows.push(row);}
+  var head=rows.shift()||[];
+  return rows.map(function(r){var o={};head.forEach(function(h,i){o[h]=r[i]||'';});return o;});
+}
+function downloadCSV(){
+  var rows=CTX.rows;if(!rows.length)return;
+  var head=Object.keys(rows[0]).filter(function(h){return h!=='comment'||on('comments');});
+  var cell=function(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  var text=[head].concat(rows.map(function(r){return head.map(function(h){return r[h];});})).map(function(r){return r.map(cell).join(',');}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download='rff-responses.csv';a.click();URL.revokeObjectURL(a.href);
+}
+
+/* ---------- wiring ---------- */
+$('#roles').innerHTML=ROLES.map(function(r){return '<label><input type="checkbox" value="'+r[0]+'" checked>'+r[2]+'</label>';}).join('');
+$('#sections').innerHTML=SECTIONS.map(function(s){return '<label><input type="checkbox" id="sec-'+s[0]+'"'+(s[2]?' checked':'')+'>'+s[1]+'</label>';}).join('');
+drawSplits();
+$('#login').addEventListener('submit',function(e){
+  e.preventDefault();PASS=$('#pass').value;$('#gate-msg').textContent='Loading...';
+  load().then(function(){$('#gate-msg').textContent='';}).catch(function(x){$('#gate-msg').textContent=MSG[x.message]||'Could not reach the report script.';});
+});
+$('#file').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;PASS='';f.text().then(function(t){start(parseCSV(t));});});
+$$('[data-preset]').forEach(function(b){b.addEventListener('click',function(){setPreset(b.dataset.preset==='all'?'all':+b.dataset.preset);$$('[data-preset]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});render();});});
+$('#builder').addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='from'||t.id==='to')setPreset('');
+  if(t.dataset.k)splits[t.dataset.i][t.dataset.k]=t.value;
+  if(t.id==='sec-comments'&&t.checked&&PASS){load().catch(function(){$('#summary').textContent='Comments could not be loaded.';});return;}
+  render();
+});
+$('#add-split').addEventListener('click',function(){splits.push({within:'all',by:'role'});drawSplits();render();});
+$('#splits').addEventListener('click',function(e){var i=e.target.getAttribute('data-remove');if(i===null)return;splits.splice(+i,1);drawSplits();render();});
+$('#print').addEventListener('click',function(){window.print();});
+$('#csv').addEventListener('click',downloadCSV);
+$('#refresh').addEventListener('click',function(){if(PASS)load().catch(function(){$('#summary').textContent='Could not refresh.';});else{$('#builder').hidden=true;$('#gate').hidden=false;$('#pages').innerHTML='';$('#file').value='';}});
+
+</script>
+</body>
+</html>
