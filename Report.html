@@ -230,7 +230,7 @@ var SCHOOLS=[['elem','Elementary school'],['mid','Middle school'],['high','High 
 var RACES=[['white','White'],['black','Black or African American'],['asian','Asian'],['aian','American Indian or Alaskan Native'],['multi','Multi-Racial'],['other','Other'],['pna','Prefer not to answer']];
 var GENDERS=[['female','Female'],['male','Male'],['other','Another gender identity'],['pna','Prefer not to answer']];
 var WORDING_DATE='2026-12-04';
-var SECTIONS=[['demo','Demographics',1],['trade','Priority trade-offs',1],['budget','Build Your Future School choices',1],['groups','Comparison by role',1],['split','Subgroup comparisons',1],['change','Compare two periods',0],['labels','Confidence intervals and clear-difference labels',1],['appx','Technical appendix',1],['comments','Comments appendix (review for names first)',0]];
+var SECTIONS=[['demo','Demographics',1],['trade','Priority trade-offs',1],['budget','Build Your Future School choices',1],['groups','Comparison by role',1],['split','Subgroup comparisons',1],['change','Compare two periods',0],['labels','Confidence intervals and clear-difference labels',1],['appx','Technical appendix',1],['comments','Open-ended comments (review for names first)',1]];
 var BY={
   residence:{label:'Inside or outside the district',groups:[['in','Live inside district'],['out','Live outside district']],of:function(r){return /^(nw|ne|sw|se)$/.test(r.quadrant)?['in']:r.quadrant==='out'?['out']:[];}},
   quadrant:{label:'Quadrant',groups:[['nw','Northwest'],['ne','Northeast'],['sw','Southwest'],['se','Southeast'],['out','Outside district']],of:function(r){return [r.quadrant];}},
@@ -295,6 +295,14 @@ function bars(title,items,field,multi){
   });
   return out+'</tbody></table>';
 }
+function mmss(v){v=Math.round(v);return Math.floor(v/60)+':'+('0'+v%60).slice(-2);}
+function timeTable(){
+  var parts=[['introSec','Intro'],['tradeoffSec','Trade-offs'],['spendSec','Spend'],['reviewSec','Review'],['seconds','Whole activity']];
+  var vals=parts.map(function(p){return CTX.rows.map(function(r){return r[p[0]]===''||r[p[0]]==null?NaN:Number(r[p[0]]);}).filter(function(v){return v>=0;}).sort(function(a,b){return a-b;});});
+  var avg=function(v){return v.length?mmss(v.reduce(function(a,b){return a+b;},0)/v.length):'–';};
+  var med=function(v){var m=v.length>>1;return v.length?mmss(v.length%2?v[m]:(v[m-1]+v[m])/2):'–';};
+  return '<h3>Time to complete (minutes:seconds)</h3>'+table([''].concat(parts.map(function(p){return p[1];})),tr(['Average'].concat(vals.map(avg)))+tr(['Median (typical)'].concat(vals.map(med))))+'<div class="muted">A page left open raises the average, so the median is often closer to the typical experience.</div>';
+}
 function demoPage(){
   var h='<div class="band"><div style="font-size:12px;font-weight:700">School District of Lancaster</div><h1>'+esc(CTX.name)+'</h1><div style="font-size:14px;margin-top:4px">Right for the Future Stakeholder Report</div><div style="font-size:12px;margin-top:6px">'+esc(CTX.range)+'</div></div>';
   if(!on('demo'))return h+'<h2>'+CTX.n+' responses</h2>';
@@ -307,6 +315,7 @@ function demoPage(){
   }).join('');
   h+='<h3>Where respondents live</h3>'+table(['Role'].concat(cols.map(function(c){return c[1];})),body)+'<div class="muted">The survey has not asked every role this question, so some show as blank.</div>';
   h+=bars('Schools connected to',SCHOOLS,'schools',true)+bars('Race',RACES,'race_group')+bars('Gender',GENDERS,'gender');
+  h+=timeTable();
   return h;
 }
 function tradeStats(rows){
@@ -424,14 +433,15 @@ function appxPage(){
 }
 function commentPages(out){
   var list_=CTX.rows.filter(function(r){return (r.comment||'').trim();}),page='',used=0;
-  if(!list_.length){out.push('<h2>Comments</h2><p>No comments in this selection.</p>');return;}
+  var head='<h2>Open-ended comments</h2>';
+  if(!list_.length){out.push(head+'<p>No comments in this selection.</p>');return;}
   list_.forEach(function(r){
-    var t=r.comment.trim().slice(0,1000),lines=t.split('\n').reduce(function(a,l){return a+Math.max(1,Math.ceil(l.length/80));},0),cost=lines*15+34;
-    if(used+cost>880&&page){out.push('<h2>Comments</h2>'+page);page='';used=0;}
+    var t=r.comment.trim().replace(/\n\s*\n+/g,'\n'),lines=t.split('\n').reduce(function(a,l){return a+Math.max(1,Math.ceil(l.length/80));},0),cost=lines*17+40;
+    if(used+cost>850&&page){out.push(head+page);page='';used=0;}
     var role=ROLES.filter(function(x){return x[0]===r.role;})[0];
     page+='<div class="cm"><div class="muted">'+esc(role?role[2]:r.role)+'</div>'+esc(t)+'</div>';used+=cost;
   });
-  out.push('<h2>Comments</h2>'+page);
+  out.push(head+page);
 }
 
 /* ---------- render ---------- */
@@ -456,8 +466,8 @@ function render(){
     if(on('split'))splits.forEach(function(s){splitBlocks(s,blocks);});
     pages=pages.concat(packBlocks(blocks));
     if(on('change'))pages.push(changePage());
-    if(on('appx'))pages.push(appxPage());
     if(on('comments'))commentPages(pages);
+    if(on('appx'))pages.push(appxPage());
   }
   $('#pages').innerHTML=pages.map(function(p,i){return '<section class="page">'+p+'<div class="foot"><span class="by">Prepared by the Office of Data Analytics &amp; Strategy</span><span class="meta">'+esc(CTX.name)+' · '+CTX.n+' responses · Page '+(i+1)+'</span></div></section>';}).join('');
 }
